@@ -1,0 +1,29 @@
+name: Epic
+description: A large body of work that contains features and tasks
+title: "[EPIC] "
+labels: ["type:epic"]
+body:
+  - type: textarea
+    attributes:
+      label: Goal
+      description: Describe the outcome this epic enables.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Description
+      description: Add scope, user value, and relevant GDD sections.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Acceptance criteria
+      value: "- [ ] "
+  - type: textarea
+    attributes:
+      label: Dependencies
+      value: "- "
+  - type: dropdown
+    attributes:
+      label: Estimate
+      options: ["S", "M", "L"]

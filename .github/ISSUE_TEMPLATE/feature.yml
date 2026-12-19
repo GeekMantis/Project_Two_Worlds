@@ -1,0 +1,29 @@
+name: Feature
+description: A cohesive feature under an epic
+title: "[FEATURE] "
+labels: ["type:feature"]
+body:
+  - type: textarea
+    attributes:
+      label: Goal
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Description
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Acceptance criteria
+      value: "- [ ] "
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Dependencies
+      value: "- "
+  - type: dropdown
+    attributes:
+      label: Estimate
+      options: ["S", "M", "L"]
