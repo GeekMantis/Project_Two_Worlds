@@ -16,6 +16,11 @@ body {
   min-height: 100vh;
 }
 
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
 #app {
   min-height: 100vh;
   display: grid;

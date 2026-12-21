@@ -1,12 +1,13 @@
 import Phaser from 'phaser'
 import { createGameConfig } from './game-config.ts'
+import { applyIntegerPixelScale } from './pixel-scaling.ts'
 import { BootScene } from './scenes/boot-scene.ts'
 import { MapScene } from './scenes/map-scene.ts'
 import { PreloadScene } from './scenes/preload-scene.ts'
 import { TitleScene } from './scenes/title-scene.ts'
 
 export function createGame(parent: string): Phaser.Game {
-  return new Phaser.Game({
+  const game = new Phaser.Game({
     ...createGameConfig(parent),
     type: Phaser.AUTO,
     scale: {
@@ -21,4 +22,12 @@ export function createGame(parent: string): Phaser.Game {
     },
     scene: [BootScene, PreloadScene, TitleScene, MapScene],
   })
+
+  const resizeCanvas = (): void => {
+    applyIntegerPixelScale(game.canvas, window.innerWidth, window.innerHeight)
+  }
+
+  game.events.once(Phaser.Core.Events.READY, resizeCanvas)
+  window.addEventListener('resize', resizeCanvas)
+  return game
 }
