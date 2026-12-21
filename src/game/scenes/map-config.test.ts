@@ -10,6 +10,10 @@ describe('TEST_MAP_CONFIG', () => {
       layerName: 'Ground',
       tileWidth: 16,
       tileHeight: 16,
+      camera: {
+        width: 320,
+        height: 180,
+      },
     })
   })
 })

@@ -19,5 +19,10 @@ export class MapScene extends Phaser.Scene {
     }
 
     map.createLayer(TEST_MAP_CONFIG.layerName, tileset, 0, 0)
+    this.cameras.main.setBounds(0, 0, map.widthInPixels, map.heightInPixels)
+    this.cameras.main.centerOn(
+      TEST_MAP_CONFIG.camera.width / 2,
+      TEST_MAP_CONFIG.camera.height / 2,
+    )
   }
 }
