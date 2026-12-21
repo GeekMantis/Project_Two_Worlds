@@ -1,6 +1,4 @@
-import { createGameShellMarkup } from './game-shell.ts'
+import { createGame } from './game/create-game.ts'
 import './style.css'
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-  ${createGameShellMarkup()}
-`
+createGame('app')
