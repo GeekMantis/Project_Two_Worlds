@@ -1,8 +1,16 @@
 import Phaser from 'phaser'
+import { calculateMovementVelocity } from '../player-movement.ts'
 import { TEST_MAP_CONFIG } from './map-config.ts'
 import { SceneKeys } from './scene-keys.ts'
 
 export class MapScene extends Phaser.Scene {
+  private player?: Phaser.GameObjects.Rectangle
+  private cursors?: Phaser.Types.Input.Keyboard.CursorKeys
+  private movementKeys?: Record<
+    'up' | 'down' | 'left' | 'right',
+    Phaser.Input.Keyboard.Key
+  >
+
   constructor() {
     super(SceneKeys.Map)
   }
@@ -24,5 +32,41 @@ export class MapScene extends Phaser.Scene {
       TEST_MAP_CONFIG.camera.width / 2,
       TEST_MAP_CONFIG.camera.height / 2,
     )
+
+    this.player = this.add.rectangle(160, 96, 12, 16, 0xf8fafc)
+    this.physics.add.existing(this.player)
+    const body = this.player.body as Phaser.Physics.Arcade.Body
+    body.setCollideWorldBounds(true)
+    this.cameras.main.startFollow(this.player, true, 1, 1)
+
+    this.cursors = this.input.keyboard?.createCursorKeys()
+    this.movementKeys = this.input.keyboard?.addKeys({
+      up: 'W',
+      down: 'S',
+      left: 'A',
+      right: 'D',
+    }) as Record<'up' | 'down' | 'left' | 'right', Phaser.Input.Keyboard.Key>
+  }
+
+  update(): void {
+    if (!this.player) return
+
+    const body = this.player.body as Phaser.Physics.Arcade.Body
+    const input = {
+      left:
+        Boolean(this.cursors?.left.isDown) ||
+        Boolean(this.movementKeys?.left.isDown),
+      right:
+        Boolean(this.cursors?.right.isDown) ||
+        Boolean(this.movementKeys?.right.isDown),
+      up:
+        Boolean(this.cursors?.up.isDown) ||
+        Boolean(this.movementKeys?.up.isDown),
+      down:
+        Boolean(this.cursors?.down.isDown) ||
+        Boolean(this.movementKeys?.down.isDown),
+    }
+    const velocity = calculateMovementVelocity(input, 80)
+    body.setVelocity(velocity.x, velocity.y)
   }
 }
