@@ -1,20 +1,13 @@
 import Phaser from 'phaser'
 import { createGameConfig } from './game-config.ts'
+import { BootScene } from './scenes/boot-scene.ts'
+import { PreloadScene } from './scenes/preload-scene.ts'
+import { TitleScene } from './scenes/title-scene.ts'
 
 export function createGame(parent: string): Phaser.Game {
   return new Phaser.Game({
     ...createGameConfig(parent),
     type: Phaser.AUTO,
-    scene: {
-      create() {
-        this.add
-          .text(160, 90, 'PROJECT TWO WORLDS', {
-            color: '#f8fafc',
-            fontFamily: 'monospace',
-            fontSize: '12px',
-          })
-          .setOrigin(0.5)
-      },
-    },
+    scene: [BootScene, PreloadScene, TitleScene],
   })
 }
