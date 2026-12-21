@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  applyCharacterCreation,
   applyCrossWorldEffect,
   changeWorldStateInventory,
   createDefaultWorldState,
@@ -53,5 +54,18 @@ describe('WorldState', () => {
     expect(changed.flags.camera_repaired).toBe(true)
     expect(changed.inventory.processor).toBe(1)
     expect(changed.relationships.neighbor).toBe(2)
+  })
+
+  it('stores character creation choices', () => {
+    const changed = applyCharacterCreation(
+      createDefaultWorldState(),
+      'mechanic',
+      'analytical',
+    )
+
+    expect(changed.character).toEqual({
+      backgroundId: 'mechanic',
+      startingTrait: 'analytical',
+    })
   })
 })

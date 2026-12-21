@@ -2,6 +2,10 @@ export type WorldId = 'real-world' | 'asterra'
 
 export interface WorldState {
   currentWorld: WorldId
+  character: {
+    backgroundId: string
+    startingTrait: string
+  } | null
   realWorldTime: {
     day: number
     period: 'morning' | 'afternoon' | 'evening' | 'night'
@@ -34,6 +38,7 @@ export interface CrossWorldEffect {
 export function createDefaultWorldState(): WorldState {
   return {
     currentWorld: 'real-world',
+    character: null,
     realWorldTime: {
       day: 1,
       period: 'morning',
@@ -84,6 +89,20 @@ export function travelToWorld(
   return {
     ...state,
     currentWorld: destination,
+  }
+}
+
+export function applyCharacterCreation(
+  state: WorldState,
+  backgroundId: string,
+  startingTrait: string,
+): WorldState {
+  return {
+    ...state,
+    character: {
+      backgroundId,
+      startingTrait,
+    },
   }
 }
 

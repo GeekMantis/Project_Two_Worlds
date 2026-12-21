@@ -1,5 +1,10 @@
 import Phaser from 'phaser'
 import backgroundsJson from '../../data/backgrounds.json'
+import { saveWorldState } from '../../systems/save-state.ts'
+import {
+  applyCharacterCreation,
+  createDefaultWorldState,
+} from '../../systems/world-state.ts'
 import type { CharacterBackground } from '../../types/content.ts'
 import {
   getNextBackgroundIndex,
@@ -96,6 +101,14 @@ export class CharacterCreationScene extends Phaser.Scene {
         const selected = STARTING_TRAITS[selectedIndex]
         if (selected) {
           this.registry.set('startingTrait', selected.id)
+          const backgroundId =
+            this.registry.get('characterBackground')?.toString() ?? 'student'
+          const state = applyCharacterCreation(
+            createDefaultWorldState(),
+            backgroundId,
+            selected.id,
+          )
+          saveWorldState(localStorage, state)
           this.scene.start(SceneKeys.Map)
         }
       }
