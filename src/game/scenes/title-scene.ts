@@ -63,6 +63,7 @@ export class TitleScene extends Phaser.Scene {
       const option = options[selectedIndex] as TitleMenuOption | undefined
       if (option?.id === 'new-game') {
         this.registry.set('titleChoice', 'new-game')
+        this.scene.start(SceneKeys.Map)
       }
     })
 
@@ -77,6 +78,9 @@ export class TitleScene extends Phaser.Scene {
         if (!options[index]?.disabled) {
           selectedIndex = index
           this.registry.set('titleChoice', options[index]?.id)
+          if (options[index]?.id === 'new-game') {
+            this.scene.start(SceneKeys.Map)
+          }
         }
       })
     })
