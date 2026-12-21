@@ -1,0 +1,33 @@
+[
+  {
+    "id": "student",
+    "name": "Student",
+    "startingSkills": {
+      "debate": 1,
+      "investigation": 1,
+      "coding": 1
+    },
+    "startingRelationship": "Professor",
+    "fantasyEcho": "Rune theory"
+  },
+  {
+    "id": "mechanic",
+    "name": "Mechanic",
+    "startingSkills": {
+      "repair": 2,
+      "fitness": 1
+    },
+    "startingRelationship": "Former mentor",
+    "fantasyEcho": "Rune-forged equipment"
+  },
+  {
+    "id": "nurse",
+    "name": "Nurse",
+    "startingSkills": {
+      "fitness": 1,
+      "investigation": 1
+    },
+    "startingRelationship": "Colleague",
+    "fantasyEcho": "Restoration magic"
+  }
+]
