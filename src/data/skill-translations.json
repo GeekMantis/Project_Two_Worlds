@@ -1,0 +1,17 @@
+[
+  {
+    "realWorldSkill": "coding",
+    "fantasyAbility": "Rune-writing",
+    "sharedPrinciple": "Understanding systems and sequences"
+  },
+  {
+    "realWorldSkill": "cooking",
+    "fantasyAbility": "Alchemy",
+    "sharedPrinciple": "Combining ingredients and timing"
+  },
+  {
+    "realWorldSkill": "repair",
+    "fantasyAbility": "Rune-forging",
+    "sharedPrinciple": "Diagnosing parts and maintaining magic"
+  }
+]
