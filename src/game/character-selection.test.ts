@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { CharacterBackground } from '../types/content'
-import { findBackground, getNextBackgroundIndex } from './character-selection'
+import {
+  findBackground,
+  getNextBackgroundIndex,
+  STARTING_TRAITS,
+} from './character-selection'
 
 const backgrounds: CharacterBackground[] = [
   {
@@ -27,5 +31,13 @@ describe('character selection', () => {
   it('wraps background navigation', () => {
     expect(getNextBackgroundIndex(0, -1, 2)).toBe(1)
     expect(getNextBackgroundIndex(1, 1, 2)).toBe(0)
+  })
+
+  it('offers three starting traits', () => {
+    expect(STARTING_TRAITS.map((trait) => trait.id)).toEqual([
+      'direct',
+      'diplomatic',
+      'analytical',
+    ])
   })
 })

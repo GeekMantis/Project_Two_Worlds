@@ -1,7 +1,10 @@
 import Phaser from 'phaser'
 import backgroundsJson from '../../data/backgrounds.json'
 import type { CharacterBackground } from '../../types/content.ts'
-import { getNextBackgroundIndex } from '../character-selection.ts'
+import {
+  getNextBackgroundIndex,
+  STARTING_TRAITS,
+} from '../character-selection.ts'
 import { SceneKeys } from './scene-keys.ts'
 
 export class CharacterCreationScene extends Phaser.Scene {
@@ -12,7 +15,8 @@ export class CharacterCreationScene extends Phaser.Scene {
   create(): void {
     const backgrounds = backgroundsJson as CharacterBackground[]
     let selectedIndex = 0
-    const options = backgrounds.map((background, index) =>
+    let step: 'background' | 'trait' = 'background'
+    const backgroundOptions = backgrounds.map((background, index) =>
       this.add
         .text(160, 65 + index * 18, background.name, {
           color: '#cbd5e1',
@@ -21,19 +25,17 @@ export class CharacterCreationScene extends Phaser.Scene {
         })
         .setOrigin(0.5),
     )
-
-    const renderSelection = (): void => {
-      options.forEach((text, index) => {
-        text.setColor(index === selectedIndex ? '#f8fafc' : '#cbd5e1')
-        text.setText(
-          index === selectedIndex
-            ? `> ${backgrounds[index]?.name}`
-            : backgrounds[index]?.name,
-        )
-      })
-    }
-
-    this.add
+    const traitOptions = STARTING_TRAITS.map((trait, index) =>
+      this.add
+        .text(160, 65 + index * 18, trait.name, {
+          color: '#cbd5e1',
+          fontFamily: 'monospace',
+          fontSize: '10px',
+        })
+        .setVisible(false)
+        .setOrigin(0.5),
+    )
+    const heading = this.add
       .text(160, 35, 'CHOOSE BACKGROUND', {
         color: '#f8fafc',
         fontFamily: 'monospace',
@@ -41,27 +43,61 @@ export class CharacterCreationScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
 
+    const renderSelection = (): void => {
+      if (step === 'background') {
+        backgroundOptions.forEach((text, index) => {
+          text.setVisible(true)
+          text.setColor(index === selectedIndex ? '#f8fafc' : '#cbd5e1')
+          text.setText(
+            index === selectedIndex
+              ? `> ${backgrounds[index]?.name}`
+              : backgrounds[index]?.name,
+          )
+        })
+        traitOptions.forEach((text) => text.setVisible(false))
+        heading.setText('CHOOSE BACKGROUND')
+      } else {
+        backgroundOptions.forEach((text) => text.setVisible(false))
+        traitOptions.forEach((text, index) => {
+          text.setVisible(true)
+          text.setColor(index === selectedIndex ? '#f8fafc' : '#cbd5e1')
+          text.setText(
+            index === selectedIndex
+              ? `> ${STARTING_TRAITS[index]?.name}`
+              : STARTING_TRAITS[index]?.name,
+          )
+        })
+        heading.setText('CHOOSE STARTING TRAIT')
+      }
+    }
+
     this.input.keyboard?.on('keydown-UP', () => {
-      selectedIndex = getNextBackgroundIndex(
-        selectedIndex,
-        -1,
-        backgrounds.length,
-      )
+      const total =
+        step === 'background' ? backgrounds.length : STARTING_TRAITS.length
+      selectedIndex = getNextBackgroundIndex(selectedIndex, -1, total)
       renderSelection()
     })
     this.input.keyboard?.on('keydown-DOWN', () => {
-      selectedIndex = getNextBackgroundIndex(
-        selectedIndex,
-        1,
-        backgrounds.length,
-      )
+      const total =
+        step === 'background' ? backgrounds.length : STARTING_TRAITS.length
+      selectedIndex = getNextBackgroundIndex(selectedIndex, 1, total)
       renderSelection()
     })
     this.input.keyboard?.on('keydown-ENTER', () => {
-      const selected = backgrounds[selectedIndex]
-      if (selected) {
-        this.registry.set('characterBackground', selected.id)
-        this.scene.start(SceneKeys.Map)
+      if (step === 'background') {
+        const selected = backgrounds[selectedIndex]
+        if (selected) {
+          this.registry.set('characterBackground', selected.id)
+          selectedIndex = 0
+          step = 'trait'
+          renderSelection()
+        }
+      } else {
+        const selected = STARTING_TRAITS[selectedIndex]
+        if (selected) {
+          this.registry.set('startingTrait', selected.id)
+          this.scene.start(SceneKeys.Map)
+        }
       }
     })
 
