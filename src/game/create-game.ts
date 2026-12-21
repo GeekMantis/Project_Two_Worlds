@@ -20,6 +20,9 @@ export function createGame(parent: string): Phaser.Game {
         debug: false,
       },
     },
+    input: {
+      gamepad: true,
+    },
     scene: [BootScene, PreloadScene, TitleScene, MapScene],
   })
 

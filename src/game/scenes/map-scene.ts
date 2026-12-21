@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { getGamepadMovementInput } from '../gamepad-input.ts'
 import { isInteractionInRange } from '../interaction.ts'
 import { calculateMovementVelocity } from '../player-movement.ts'
 import { TEST_MAP_CONFIG } from './map-config.ts'
@@ -73,19 +74,28 @@ export class MapScene extends Phaser.Scene {
     if (!this.player) return
 
     const body = this.player.body as Phaser.Physics.Arcade.Body
+    const pad = this.input.gamepad?.getPad(0)
+    const padInput = getGamepadMovementInput(
+      pad?.axes[0]?.getValue() ?? 0,
+      pad?.axes[1]?.getValue() ?? 0,
+    )
     const input = {
       left:
         Boolean(this.cursors?.left.isDown) ||
-        Boolean(this.movementKeys?.left.isDown),
+        Boolean(this.movementKeys?.left.isDown) ||
+        padInput.left,
       right:
         Boolean(this.cursors?.right.isDown) ||
-        Boolean(this.movementKeys?.right.isDown),
+        Boolean(this.movementKeys?.right.isDown) ||
+        padInput.right,
       up:
         Boolean(this.cursors?.up.isDown) ||
-        Boolean(this.movementKeys?.up.isDown),
+        Boolean(this.movementKeys?.up.isDown) ||
+        padInput.up,
       down:
         Boolean(this.cursors?.down.isDown) ||
-        Boolean(this.movementKeys?.down.isDown),
+        Boolean(this.movementKeys?.down.isDown) ||
+        padInput.down,
     }
     const velocity = calculateMovementVelocity(input, 80)
     body.setVelocity(velocity.x, velocity.y)
