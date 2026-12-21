@@ -9,6 +9,10 @@ export function createGame(parent: string): Phaser.Game {
   return new Phaser.Game({
     ...createGameConfig(parent),
     type: Phaser.AUTO,
+    scale: {
+      mode: Phaser.Scale.FIT,
+      autoCenter: Phaser.Scale.CENTER_BOTH,
+    },
     scene: [BootScene, PreloadScene, TitleScene, MapScene],
   })
 }
