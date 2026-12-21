@@ -3,4 +3,5 @@ export const SceneKeys = {
   Preload: 'Preload',
   Title: 'Title',
   Map: 'Map',
+  CharacterCreation: 'CharacterCreation',
 } as const
