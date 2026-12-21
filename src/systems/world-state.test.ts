@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  applyCrossWorldEffect,
   changeWorldStateInventory,
   createDefaultWorldState,
   setWorldStateFlag,
+  travelToWorld,
 } from './world-state'
 
 describe('WorldState', () => {
@@ -29,5 +31,27 @@ describe('WorldState', () => {
 
     expect(added.inventory['repair-kit']).toBe(2)
     expect(removed.inventory['repair-kit']).toBe(0)
+  })
+
+  it('travels between worlds without changing the other state', () => {
+    const state = createDefaultWorldState()
+    const changed = travelToWorld(state, 'asterra')
+
+    expect(changed.currentWorld).toBe('asterra')
+    expect(changed.realWorldTime).toEqual(state.realWorldTime)
+  })
+
+  it('applies JSON-shaped cross-world consequences together', () => {
+    const changed = applyCrossWorldEffect(createDefaultWorldState(), {
+      targetWorld: 'asterra',
+      flag: { id: 'camera_repaired', value: true },
+      inventory: { itemId: 'processor', change: 1 },
+      relationship: { npcId: 'neighbor', change: 2 },
+    })
+
+    expect(changed.currentWorld).toBe('asterra')
+    expect(changed.flags.camera_repaired).toBe(true)
+    expect(changed.inventory.processor).toBe(1)
+    expect(changed.relationships.neighbor).toBe(2)
   })
 })

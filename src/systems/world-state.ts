@@ -15,6 +15,22 @@ export interface WorldState {
   flags: Record<string, boolean>
 }
 
+export interface CrossWorldEffect {
+  targetWorld: WorldId
+  flag?: {
+    id: string
+    value: boolean
+  }
+  inventory?: {
+    itemId: string
+    change: number
+  }
+  relationship?: {
+    npcId: string
+    change: number
+  }
+}
+
 export function createDefaultWorldState(): WorldState {
   return {
     currentWorld: 'real-world',
@@ -59,4 +75,49 @@ export function changeWorldStateInventory(
       [itemId]: quantity,
     },
   }
+}
+
+export function travelToWorld(
+  state: WorldState,
+  destination: WorldId,
+): WorldState {
+  return {
+    ...state,
+    currentWorld: destination,
+  }
+}
+
+export function applyCrossWorldEffect(
+  state: WorldState,
+  effect: CrossWorldEffect,
+): WorldState {
+  let changed = travelToWorld(state, effect.targetWorld)
+
+  if (effect.flag) {
+    changed = setWorldStateFlag(changed, effect.flag.id, effect.flag.value)
+  }
+
+  if (effect.inventory) {
+    changed = changeWorldStateInventory(
+      changed,
+      effect.inventory.itemId,
+      effect.inventory.change,
+    )
+  }
+
+  if (effect.relationship) {
+    changed = {
+      ...changed,
+      relationships: {
+        ...changed.relationships,
+        [effect.relationship.npcId]: Math.max(
+          0,
+          (changed.relationships[effect.relationship.npcId] ?? 0) +
+            effect.relationship.change,
+        ),
+      },
+    }
+  }
+
+  return changed
 }
