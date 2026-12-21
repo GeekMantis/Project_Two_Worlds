@@ -32,7 +32,9 @@ The Vite development server prints the local URL in the terminal.
 
 ## Playable demo
 
-The demo release will be published on GitHub Pages when M8 is complete.
+The M0 foundation and future demo releases are published at:
+
+<https://geekmantis.github.io/Project_Two_Worlds/>
 
 ## Repository workflow
 
