@@ -177,7 +177,7 @@ Inventory quantities are stored in the shared WorldState and item definitions ar
 
 ### Shops
 
-Shop items, initial stock, and buy/sell prices are defined in JSON. Stock changes are saved in WorldState so future transactions can persist against the original listings.
+Shop items, initial stock, and buy/sell prices are defined in JSON. Buying checks funds and shop stock; selling checks player inventory. Each successful transaction updates balance, inventory, and stock together, then records the signed amount in the saved economy ledger.
 
 ### Crafting
 

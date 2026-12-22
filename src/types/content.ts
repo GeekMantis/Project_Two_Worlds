@@ -69,6 +69,15 @@ export type EconomyLedgerEntry =
       dueDay: number
       amount: number
     }
+  | {
+      id: string
+      type: 'purchase' | 'sale'
+      day: number
+      shopId: string
+      itemId: string
+      quantity: number
+      amount: number
+    }
 
 export interface EconomyState {
   balance: number
