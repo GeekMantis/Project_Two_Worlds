@@ -4,4 +4,5 @@ export const SceneKeys = {
   Title: 'Title',
   Map: 'Map',
   CharacterCreation: 'CharacterCreation',
+  Pause: 'Pause',
 } as const

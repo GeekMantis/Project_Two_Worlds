@@ -9,6 +9,7 @@ describe('SceneKeys', () => {
       Title: 'Title',
       CharacterCreation: 'CharacterCreation',
       Map: 'Map',
+      Pause: 'Pause',
     })
   })
 })

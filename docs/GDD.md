@@ -315,6 +315,8 @@ No MMO feature should require the solo build to depend on a network server.
 
 The demo map HUD is fixed to the camera and shows the current world and time, character background and personality focus, and skill levels.
 
+Pressing Escape on the map opens a pause menu with Resume, Settings, and Return to Title. Settings provide a persistent master-volume control adjustable by keyboard, gamepad, or pointer.
+
 The camera uses restrained character focus and no dynamic resolution that breaks the pixel grid.
 
 ### Audio direction
