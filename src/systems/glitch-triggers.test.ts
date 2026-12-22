@@ -105,6 +105,7 @@ describe('glitch triggers', () => {
 
     const realWorldResult = evaluateGlitchTriggers(state, glitches)
     expect(realWorldResult.triggered.map((glitch) => glitch.id)).toEqual([
+      'observer-signal-flicker',
       'observer-duplicate-files',
       'usurper-corrupted-cameras',
     ])
