@@ -1,7 +1,14 @@
 import Phaser from 'phaser'
-import { loadWorldState } from '../../systems/save-state.ts'
+import glitchContent from '../../data/glitches.json'
+import {
+  evaluateGlitchTriggers,
+  isGlitchContent,
+} from '../../systems/glitch-triggers.ts'
+import { loadWorldState, saveWorldState } from '../../systems/save-state.ts'
 import { createDefaultWorldState } from '../../systems/world-state.ts'
+import type { GlitchDefinition } from '../../types/content.ts'
 import { getGamepadMovementInput } from '../gamepad-input.ts'
+import { showGlitchEffect } from '../glitch-effects.ts'
 import { formatHudText } from '../hud.ts'
 import { isInteractionInRange } from '../interaction.ts'
 import { calculateMovementVelocity } from '../player-movement.ts'
@@ -16,6 +23,12 @@ const LOCATION_COLORS = {
 }
 
 type NeighborhoodLocationType = keyof typeof LOCATION_COLORS
+const GLITCH_DEFINITIONS: GlitchDefinition[] = (() => {
+  if (!isGlitchContent(glitchContent)) {
+    throw new Error('Invalid glitch content')
+  }
+  return glitchContent
+})()
 
 function isNeighborhoodLocationType(
   value: string | undefined,
@@ -41,6 +54,16 @@ export class MapScene extends Phaser.Scene {
   }
 
   create(): void {
+    const loadedWorldState = loadWorldState(localStorage)
+    const worldState = loadedWorldState ?? createDefaultWorldState()
+    const glitchEvaluation = evaluateGlitchTriggers(
+      worldState,
+      GLITCH_DEFINITIONS,
+    )
+    if (glitchEvaluation.triggered.length > 0) {
+      saveWorldState(localStorage, glitchEvaluation.state)
+    }
+
     const map = this.make.tilemap({ key: REAL_WORLD_MAP_CONFIG.key })
     const tileset = map.addTilesetImage(
       REAL_WORLD_MAP_CONFIG.tilesetName,
@@ -143,24 +166,21 @@ export class MapScene extends Phaser.Scene {
     }) as Record<'up' | 'down' | 'left' | 'right', Phaser.Input.Keyboard.Key>
 
     this.add
-      .text(
-        316,
-        4,
-        formatHudText(
-          loadWorldState(localStorage) ?? createDefaultWorldState(),
-        ),
-        {
-          color: '#f8fafc',
-          fontFamily: 'monospace',
-          fontSize: '8px',
-          backgroundColor: '#0f172a',
-          lineSpacing: 2,
-        },
-      )
+      .text(316, 4, formatHudText(glitchEvaluation.state), {
+        color: '#f8fafc',
+        fontFamily: 'monospace',
+        fontSize: '8px',
+        backgroundColor: '#0f172a',
+        lineSpacing: 2,
+      })
       .setOrigin(1, 0)
       .setPadding(4)
       .setScrollFactor(0)
       .setDepth(1000)
+
+    glitchEvaluation.triggered.forEach((event, index) => {
+      showGlitchEffect(this, event, index * 2500)
+    })
   }
 
   update(): void {

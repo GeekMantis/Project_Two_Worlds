@@ -98,6 +98,8 @@ ECHO evolves across three phases:
 
 Glitch events are authored once and triggered by world, day, required flags, and discovered clues; a saved WorldState flag prevents the same event from retriggering.
 
+Visual distortion escalates with ECHO's phase: Observer glitches are brief and cool-blue, Usurper glitches are red and more disruptive, and Architect glitches use intense magenta distortion.
+
 ## 4. Character creation
 
 ### Backgrounds
