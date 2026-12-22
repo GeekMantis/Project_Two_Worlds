@@ -2,8 +2,10 @@ import type {
   RealWorldSkill,
   SocialEncounterApproach,
   SocialEncounterDefinition,
+  SocialEncounterOutcomeEffects,
+  SocialEncounterResolution,
 } from '../types/content.ts'
-import { REAL_WORLD_SKILLS } from '../types/content.ts'
+import { REAL_WORLD_SKILLS, RELATIONSHIP_DIMENSIONS } from '../types/content.ts'
 import { loadJsonContent } from './content-loader.ts'
 
 const DEFAULT_SOCIAL_ENCOUNTERS_URL = new URL(
@@ -37,6 +39,56 @@ function isRealWorldSkill(value: unknown): value is RealWorldSkill {
 function isStringList(value: unknown): value is string[] {
   if (!Array.isArray(value) || !value.every(isNonEmptyString)) return false
   return new Set(value).size === value.length
+}
+
+function isSocialEncounterOutcomeEffects(
+  value: unknown,
+): value is SocialEncounterOutcomeEffects {
+  if (
+    !isRecord(value) ||
+    !isRecord(value.flags) ||
+    !isRecord(value.relationships)
+  ) {
+    return false
+  }
+
+  const flags = Object.entries(value.flags)
+  const relationships = Object.entries(value.relationships)
+  return (
+    flags.every(
+      ([flagId, enabled]) =>
+        isNonEmptyString(flagId) && typeof enabled === 'boolean',
+    ) &&
+    relationships.every(
+      ([dimension, change]) =>
+        RELATIONSHIP_DIMENSIONS.some((known) => known === dimension) &&
+        isSafeInteger(change),
+    ) &&
+    flags.length + relationships.length > 0
+  )
+}
+
+function isSocialEncounterResolution(
+  value: unknown,
+): value is SocialEncounterResolution {
+  if (
+    !isRecord(value) ||
+    !isNonEmptyString(value.completionFlag) ||
+    !isSocialEncounterOutcomeEffects(value.success) ||
+    !isSocialEncounterOutcomeEffects(value.failure)
+  ) {
+    return false
+  }
+
+  const success = value.success
+  const failure = value.failure
+  return (
+    !Object.prototype.hasOwnProperty.call(
+      success.flags,
+      value.completionFlag,
+    ) &&
+    !Object.prototype.hasOwnProperty.call(failure.flags, value.completionFlag)
+  )
 }
 
 function isSocialEncounterApproach(
@@ -81,6 +133,7 @@ function isSocialEncounter(value: unknown): value is SocialEncounterDefinition {
     !isNonnegativeSafeInteger(value.pressurePerTurn) ||
     !isNonnegativeSafeInteger(value.failureTension) ||
     value.failureTension === 0 ||
+    !isSocialEncounterResolution(value.resolution) ||
     !Array.isArray(value.approaches) ||
     value.approaches.length === 0 ||
     !value.approaches.every(isSocialEncounterApproach)
@@ -108,9 +161,16 @@ export function isSocialEncounterContent(
   }
 
   const encounterIds = new Set<string>()
+  const completionFlags = new Set<string>()
   return value.every((encounter: SocialEncounterDefinition) => {
-    if (encounterIds.has(encounter.id)) return false
+    if (
+      encounterIds.has(encounter.id) ||
+      completionFlags.has(encounter.resolution.completionFlag)
+    ) {
+      return false
+    }
     encounterIds.add(encounter.id)
+    completionFlags.add(encounter.resolution.completionFlag)
     return true
   })
 }

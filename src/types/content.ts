@@ -78,6 +78,18 @@ export interface SocialEncounterDefinition {
   pressurePerTurn: number
   failureTension: number
   approaches: SocialEncounterApproach[]
+  resolution: SocialEncounterResolution
+}
+
+export interface SocialEncounterOutcomeEffects {
+  flags: Record<string, boolean>
+  relationships: Partial<Record<RelationshipDimension, number>>
+}
+
+export interface SocialEncounterResolution {
+  completionFlag: string
+  success: SocialEncounterOutcomeEffects
+  failure: SocialEncounterOutcomeEffects
 }
 
 export interface EconomyConfig {

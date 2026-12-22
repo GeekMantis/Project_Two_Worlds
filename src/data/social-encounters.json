@@ -10,6 +10,27 @@
     "maxTurns": 3,
     "pressurePerTurn": 1,
     "failureTension": 2,
+    "resolution": {
+      "completionFlag": "mara_mediation_resolved",
+      "success": {
+        "flags": {
+          "mara_mediation_succeeded": true
+        },
+        "relationships": {
+          "trust": 1,
+          "conflict": -1
+        }
+      },
+      "failure": {
+        "flags": {
+          "mara_mediation_succeeded": false
+        },
+        "relationships": {
+          "trust": -1,
+          "conflict": 1
+        }
+      }
+    },
     "approaches": [
       {
         "id": "negotiation",

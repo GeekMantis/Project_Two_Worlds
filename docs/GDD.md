@@ -213,6 +213,8 @@ Real-World encounters use tactical turn-based or timed dialogue depending on ten
 
 Each turn checks the selected approach's supporting skill. A strong matchup adds progress and relieves tension; a weak matchup reduces progress and raises tension. Encounters end when the player reaches the goal, tension reaches its limit, or turns run out.
 
+Terminal outcomes apply authored WorldState flags and relationship changes once, tracked by a completion flag.
+
 ## 7. Fantasy combat and job system
 
 ### Recommended model
