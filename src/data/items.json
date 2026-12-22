@@ -1,0 +1,26 @@
+[
+  {
+    "id": "shift-note",
+    "name": "Shift Note",
+    "description": "A note with the details of the afternoon shift.",
+    "category": "quest"
+  },
+  {
+    "id": "scrap-electronics",
+    "name": "Scrap Electronics",
+    "description": "Salvaged components that may be useful for a repair.",
+    "category": "material"
+  },
+  {
+    "id": "copper-wire",
+    "name": "Copper Wire",
+    "description": "A coil of clean wire for small electronic projects.",
+    "category": "material"
+  },
+  {
+    "id": "repair-kit",
+    "name": "Repair Kit",
+    "description": "A compact set of tools for routine repairs.",
+    "category": "tool"
+  }
+]

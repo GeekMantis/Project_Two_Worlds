@@ -95,7 +95,22 @@ export function changeWorldStateInventory(
   itemId: string,
   change: number,
 ): WorldState {
-  const quantity = Math.max(0, (state.inventory[itemId] ?? 0) + change)
+  if (!itemId.trim()) throw new Error('Inventory item id must not be empty')
+  if (!Number.isSafeInteger(change)) {
+    throw new Error('Inventory change must be a safe integer')
+  }
+
+  const currentQuantity = state.inventory[itemId] ?? 0
+  if (!Number.isSafeInteger(currentQuantity) || currentQuantity < 0) {
+    throw new Error(`Invalid inventory quantity for ${itemId}`)
+  }
+  const quantity = Math.max(0, currentQuantity + change)
+  if (!Number.isSafeInteger(quantity)) {
+    throw new Error(
+      `Inventory quantity exceeds the safe integer range for ${itemId}`,
+    )
+  }
+
   return {
     ...state,
     inventory: {

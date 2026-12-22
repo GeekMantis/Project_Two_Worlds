@@ -171,6 +171,10 @@ Dialogue content is stored as JSON. Each conversation names a start node; nodes 
 
 Job definitions and recurring shifts are stored in JSON. The player receives a weekly schedule derived from Real-World days and may accept or decline each shift; responses persist with the shared world state. At the end of each week, accepted shifts pay a JSON-defined wage into the shared economy ledger. Rent amount and deadlines are also configured in JSON; rent is charged only when the full reserve is available, and every payment is recorded in the ledger.
 
+### Inventory
+
+Inventory quantities are stored in the shared WorldState and item definitions are loaded from JSON. Items can be added or removed by game systems, with unknown items and insufficient quantities reported explicitly.
+
 ### Crafting
 
 Crafting uses recipes, components, tools, and skill checks. Recipes discovered in Asterra appear as Real-World approximations and vice versa.
