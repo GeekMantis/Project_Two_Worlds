@@ -12,6 +12,40 @@ export type PersonalityTrait = (typeof PERSONALITY_TRAITS)[number]
 export type RealWorldSkill =
   'coding' | 'cooking' | 'repair' | 'fitness' | 'debate' | 'investigation'
 
+export const WORK_DAYS = [
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+  'sunday',
+] as const
+
+export type WorkDay = (typeof WORK_DAYS)[number]
+export type WorkPeriod = 'morning' | 'afternoon' | 'evening' | 'night'
+
+export interface WorkShift {
+  id: string
+  day: WorkDay
+  period: WorkPeriod
+}
+
+export interface JobDefinition {
+  id: string
+  name: string
+  weeklyShifts: WorkShift[]
+}
+
+export type WorkShiftResponseValue = 'accepted' | 'declined'
+
+export interface WorkShiftResponse {
+  week: number
+  jobId: string
+  shiftId: string
+  response: WorkShiftResponseValue
+}
+
 export interface SkillTranslation {
   realWorldSkill: RealWorldSkill
   fantasyAbility: string

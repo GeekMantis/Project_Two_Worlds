@@ -15,6 +15,7 @@ describe('WorldState', () => {
     expect(state.currentWorld).toBe('real-world')
     expect(state.realWorldTime.day).toBe(1)
     expect(state.flags).toEqual({})
+    expect(state.workShiftResponses).toEqual([])
     expect(state.player.personality).toEqual({
       direct: 0,
       diplomatic: 0,

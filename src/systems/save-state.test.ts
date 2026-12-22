@@ -36,6 +36,29 @@ describe('save state', () => {
     expect(loadWorldState(storage)).toEqual(state)
   })
 
+  it('persists work shift responses and defaults them for older saves', () => {
+    const state = createDefaultWorldState()
+    state.workShiftResponses.push({
+      week: 1,
+      jobId: 'cafe-assistant',
+      shiftId: 'tuesday-afternoon',
+      response: 'accepted',
+    })
+
+    expect(
+      deserializeWorldState(serializeWorldState(state)).workShiftResponses,
+    ).toEqual(state.workShiftResponses)
+
+    const legacyState = JSON.parse(serializeWorldState(state)) as Record<
+      string,
+      unknown
+    >
+    delete legacyState.workShiftResponses
+    expect(
+      deserializeWorldState(JSON.stringify(legacyState)).workShiftResponses,
+    ).toEqual([])
+  })
+
   it('persists personality decisions and established focus', () => {
     const initial = applyCharacterCreation(
       createDefaultWorldState(),
