@@ -1,0 +1,26 @@
+[
+  {
+    "id": "anti-echo-diagnostic-tool",
+    "name": "Anti-ECHO Diagnostic Tool",
+    "description": "Assemble a handheld scanner for ECHO interference.",
+    "ingredients": [
+      {
+        "itemId": "scrap-electronics",
+        "quantity": 2
+      },
+      {
+        "itemId": "copper-wire",
+        "quantity": 1
+      }
+    ],
+    "toolItemId": "repair-kit",
+    "skillRequirement": {
+      "skillId": "repair",
+      "minimumLevel": 1
+    },
+    "output": {
+      "itemId": "diagnostic-tool",
+      "quantity": 1
+    }
+  }
+]
