@@ -9,6 +9,23 @@ import { loadGameSettings } from '../settings.ts'
 import { REAL_WORLD_MAP_CONFIG } from './map-config.ts'
 import { SceneKeys } from './scene-keys.ts'
 
+const LOCATION_COLORS = {
+  home: 0x3d6b50,
+  workplace: 0x4b5563,
+  shop: 0x9a6847,
+}
+
+type NeighborhoodLocationType = keyof typeof LOCATION_COLORS
+
+function isNeighborhoodLocationType(
+  value: string | undefined,
+): value is NeighborhoodLocationType {
+  return (
+    value !== undefined &&
+    Object.prototype.hasOwnProperty.call(LOCATION_COLORS, value)
+  )
+}
+
 export class MapScene extends Phaser.Scene {
   private player?: Phaser.GameObjects.Rectangle
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys
@@ -41,6 +58,50 @@ export class MapScene extends Phaser.Scene {
       0,
     )
     groundLayer?.setCollision([...REAL_WORLD_MAP_CONFIG.collisionGids])
+    const locationLayer = map.getObjectLayer('Locations')
+    if (!locationLayer) {
+      throw new Error('Neighborhood map is missing its Locations layer')
+    }
+    for (const location of locationLayer.objects) {
+      if (
+        !location.name ||
+        !isNeighborhoodLocationType(location.type) ||
+        typeof location.x !== 'number' ||
+        typeof location.y !== 'number' ||
+        typeof location.width !== 'number' ||
+        typeof location.height !== 'number' ||
+        location.width <= 0 ||
+        location.height <= 0
+      ) {
+        throw new Error('Invalid neighborhood location in map')
+      }
+      const centerX = location.x + location.width / 2
+      const centerY = location.y + location.height / 2
+      const depth = location.y + location.height
+      this.add
+        .rectangle(
+          centerX,
+          centerY,
+          location.width,
+          location.height,
+          LOCATION_COLORS[location.type],
+        )
+        .setStrokeStyle(2, 0xf8fafc)
+        .setDepth(depth)
+      this.add
+        .rectangle(centerX, location.y + location.height - 8, 10, 12, 0xd6c3a2)
+        .setDepth(depth + 1)
+      this.add
+        .text(centerX, centerY, location.name, {
+          color: '#f8fafc',
+          fontFamily: 'monospace',
+          fontSize: '8px',
+          backgroundColor: '#0f172a',
+          padding: { x: 3, y: 2 },
+        })
+        .setOrigin(0.5)
+        .setDepth(depth + 2)
+    }
     this.cameras.main.setBounds(0, 0, map.widthInPixels, map.heightInPixels)
     this.cameras.main.centerOn(map.widthInPixels / 2, map.heightInPixels / 2)
 

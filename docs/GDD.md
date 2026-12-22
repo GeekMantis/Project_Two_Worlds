@@ -45,7 +45,7 @@ The Real World is grounded, warm, and sometimes funny. It resembles a contempora
 
 The Real World is not a static hub. Jobs, shops, NPC schedules, news, rent deadlines, relationship clocks, and world events advance while the player is in Asterra.
 
-The demo includes one Old Town neighborhood map with connected streets, sidewalks, park paths, and a river bridge. Its Tiled JSON and pixel-art tileset are separate from scene logic.
+The demo includes one Old Town neighborhood map with connected streets, sidewalks, park paths, and a river bridge. Home, workplace, and shop are placed as map objects and rendered from the Tiled JSON independently of scene logic.
 
 ### Asterra
 

@@ -3,6 +3,9 @@ import neighborhoodMap from '../../../public/assets/real-world-neighborhood.json
 
 describe('Real-World neighborhood map content', () => {
   const ground = neighborhoodMap.layers.find((layer) => layer.name === 'Ground')
+  const locationsLayer = neighborhoodMap.layers.find(
+    (layer) => layer.name === 'Locations',
+  )
 
   it('contains a complete grid using only defined tiles', () => {
     expect(neighborhoodMap.width).toBe(40)
@@ -28,5 +31,37 @@ describe('Real-World neighborhood map content', () => {
     expect(tileAt(35, 5)).toBe(5)
     expect(tileAt(17, 8)).toBe(4)
     expect(tileAt(9, 5)).toBe(6)
+  })
+
+  it('places home, workplace, and shop within the map without overlap', () => {
+    const locations = locationsLayer?.objects ?? []
+    expect(locations.map((location) => [location.name, location.type])).toEqual(
+      [
+        ['Home', 'home'],
+        ['Workplace', 'workplace'],
+        ['Shop', 'shop'],
+      ],
+    )
+
+    for (const [index, location] of locations.entries()) {
+      expect(location.width).toBeGreaterThan(0)
+      expect(location.height).toBeGreaterThan(0)
+      expect(location.x).toBeGreaterThanOrEqual(0)
+      expect(location.y).toBeGreaterThanOrEqual(0)
+      expect(location.x + location.width).toBeLessThanOrEqual(
+        neighborhoodMap.width * neighborhoodMap.tilewidth,
+      )
+      expect(location.y + location.height).toBeLessThanOrEqual(
+        neighborhoodMap.height * neighborhoodMap.tileheight,
+      )
+      for (const other of locations.slice(index + 1)) {
+        const overlaps =
+          location.x < other.x + other.width &&
+          location.x + location.width > other.x &&
+          location.y < other.y + other.height &&
+          location.y + location.height > other.y
+        expect(overlaps).toBe(false)
+      }
+    }
   })
 })
