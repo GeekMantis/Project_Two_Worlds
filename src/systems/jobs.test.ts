@@ -4,6 +4,7 @@ import {
   getWeeklyWorkSchedule,
   isJobContent,
   loadJobs,
+  payWeeklyWages,
   respondToWorkShift,
 } from './jobs'
 import { createDefaultWorldState } from './world-state'
@@ -42,6 +43,7 @@ describe('job content', () => {
         {
           id: 'cafe-assistant',
           name: 'Cafe Assistant',
+          wagePerShift: 75,
           weeklyShifts: [
             { id: 'shift', day: 'monday', period: 'afternoon' },
             { id: 'shift', day: 'tuesday', period: 'evening' },
@@ -54,6 +56,7 @@ describe('job content', () => {
         {
           id: 'cafe-assistant',
           name: 'Cafe Assistant',
+          wagePerShift: 75,
           weeklyShifts: [{ id: 'shift', day: 'funday', period: 'afternoon' }],
         },
       ]),
@@ -140,6 +143,56 @@ describe('work schedule', () => {
     expect(getWeeklyWorkSchedule(job, nextWeek)[0]?.week).toBe(2)
     expect(getWeeklyWorkSchedule(job, nextWeek)[0]?.response).toBeNull()
     expect(nextWeek.workShiftResponses).toHaveLength(1)
+  })
+
+  it('pays accepted shifts once and records the wage in the ledger', () => {
+    const job = getJob()
+    let state = createDefaultWorldState()
+    state.realWorldTime.day = 7
+    state = respondToWorkShift(state, job, 'tuesday-afternoon', 'accepted')
+    state = respondToWorkShift(state, job, 'thursday-evening', 'declined')
+    state = respondToWorkShift(state, job, 'saturday-morning', 'accepted')
+
+    const paid = payWeeklyWages(state, job, 1)
+    expect(paid.economy.balance).toBe(150)
+    expect(paid.economy.ledger).toEqual([
+      {
+        id: JSON.stringify(['wages', job.id, 1]),
+        type: 'wages',
+        day: 7,
+        jobId: job.id,
+        week: 1,
+        amount: 150,
+      },
+    ])
+    expect(payWeeklyWages(paid, job, 1)).toBe(paid)
+  })
+
+  it('records zero wages when no shifts were accepted', () => {
+    const state = createDefaultWorldState()
+    state.realWorldTime.day = 7
+    const paid = payWeeklyWages(state, getJob(), 1)
+    expect(paid.economy.balance).toBe(0)
+    expect(paid.economy.ledger[0]?.amount).toBe(0)
+    expect(() =>
+      respondToWorkShift(paid, getJob(), 'tuesday-afternoon', 'accepted'),
+    ).toThrow('Work week 1 has already been paid')
+  })
+
+  it('does not pay wages before the work week ends', () => {
+    expect(() =>
+      payWeeklyWages(createDefaultWorldState(), getJob(), 1),
+    ).toThrow('Work week 1 has not ended')
+  })
+
+  it('rejects invalid economy balances during payroll', () => {
+    const state = createDefaultWorldState()
+    state.realWorldTime.day = 7
+    state.economy.balance = Number.NaN
+
+    expect(() => payWeeklyWages(state, getJob(), 1)).toThrow(
+      'Invalid economy balance',
+    )
   })
 
   it('rejects unknown shifts and invalid dates', () => {

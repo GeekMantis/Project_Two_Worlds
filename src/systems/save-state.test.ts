@@ -36,7 +36,7 @@ describe('save state', () => {
     expect(loadWorldState(storage)).toEqual(state)
   })
 
-  it('persists work shift responses and defaults them for older saves', () => {
+  it('persists schedule and economy data and defaults it for older saves', () => {
     const state = createDefaultWorldState()
     state.workShiftResponses.push({
       week: 1,
@@ -44,19 +44,31 @@ describe('save state', () => {
       shiftId: 'tuesday-afternoon',
       response: 'accepted',
     })
+    state.economy.balance = 75
+    state.economy.ledger.push({
+      id: JSON.stringify(['wages', 'cafe-assistant', 1]),
+      type: 'wages',
+      day: 7,
+      jobId: 'cafe-assistant',
+      week: 1,
+      amount: 75,
+    })
 
-    expect(
-      deserializeWorldState(serializeWorldState(state)).workShiftResponses,
-    ).toEqual(state.workShiftResponses)
+    const restored = deserializeWorldState(serializeWorldState(state))
+    expect(restored.workShiftResponses).toEqual(state.workShiftResponses)
+    expect(restored.economy).toEqual(state.economy)
 
     const legacyState = JSON.parse(serializeWorldState(state)) as Record<
       string,
       unknown
     >
     delete legacyState.workShiftResponses
-    expect(
-      deserializeWorldState(JSON.stringify(legacyState)).workShiftResponses,
-    ).toEqual([])
+    delete legacyState.economy
+    const restoredLegacyState = deserializeWorldState(
+      JSON.stringify(legacyState),
+    )
+    expect(restoredLegacyState.workShiftResponses).toEqual([])
+    expect(restoredLegacyState.economy).toEqual({ balance: 0, ledger: [] })
   })
 
   it('persists personality decisions and established focus', () => {
@@ -112,6 +124,15 @@ describe('save state', () => {
 
   it('rejects invalid saved state', () => {
     expect(() => deserializeWorldState('{"currentWorld":"unknown"}')).toThrow(
+      'Invalid saved WorldState',
+    )
+  })
+
+  it('rejects invalid economy data in a save', () => {
+    const state = createDefaultWorldState()
+    state.economy.balance = -1
+
+    expect(() => deserializeWorldState(serializeWorldState(state))).toThrow(
       'Invalid saved WorldState',
     )
   })
