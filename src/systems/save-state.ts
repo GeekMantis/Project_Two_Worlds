@@ -1,4 +1,6 @@
 import type {
+  EconomyLedgerEntry,
+  EconomyState,
   WorkShiftResponse,
   WorkShiftResponseValue,
 } from '../types/content.ts'
@@ -44,6 +46,48 @@ function isWorkShiftResponse(value: unknown): value is WorkShiftResponse {
   )
 }
 
+function isEconomyLedgerEntry(value: unknown): value is EconomyLedgerEntry {
+  if (
+    !isRecord(value) ||
+    !isNonEmptyString(value.id) ||
+    typeof value.day !== 'number' ||
+    !Number.isSafeInteger(value.day) ||
+    value.day < 1 ||
+    typeof value.amount !== 'number' ||
+    !Number.isSafeInteger(value.amount)
+  ) {
+    return false
+  }
+
+  if (value.type === 'wages') {
+    return (
+      isNonEmptyString(value.jobId) &&
+      typeof value.week === 'number' &&
+      Number.isSafeInteger(value.week) &&
+      value.week > 0 &&
+      value.amount >= 0
+    )
+  }
+  return (
+    value.type === 'rent' &&
+    typeof value.dueDay === 'number' &&
+    Number.isSafeInteger(value.dueDay) &&
+    value.dueDay > 0 &&
+    value.amount < 0
+  )
+}
+
+function isEconomyState(value: unknown): value is EconomyState {
+  return (
+    isRecord(value) &&
+    typeof value.balance === 'number' &&
+    Number.isSafeInteger(value.balance) &&
+    value.balance >= 0 &&
+    Array.isArray(value.ledger) &&
+    value.ledger.every(isEconomyLedgerEntry)
+  )
+}
+
 export function serializeWorldState(state: WorldState): string {
   return JSON.stringify(state)
 }
@@ -79,6 +123,12 @@ export function deserializeWorldState(serialized: string): WorldState {
     !Array.isArray(workShiftResponses) ||
     !workShiftResponses.every(isWorkShiftResponse)
   ) {
+    throw new Error('Invalid saved WorldState')
+  }
+
+  const economy =
+    'economy' in value ? value.economy : { balance: 0, ledger: [] }
+  if (!isEconomyState(economy)) {
     throw new Error('Invalid saved WorldState')
   }
 
@@ -129,6 +179,7 @@ export function deserializeWorldState(serialized: string): WorldState {
 
   return {
     ...value,
+    economy,
     workShiftResponses,
     player: {
       ...value.player,

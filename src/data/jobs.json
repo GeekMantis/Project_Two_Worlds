@@ -2,6 +2,7 @@
   {
     "id": "cafe-assistant",
     "name": "Cafe Assistant",
+    "wagePerShift": 75,
     "weeklyShifts": [
       {
         "id": "tuesday-afternoon",

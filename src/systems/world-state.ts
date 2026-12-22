@@ -1,4 +1,8 @@
-import type { RealWorldSkill, WorkShiftResponse } from '../types/content.ts'
+import type {
+  EconomyState,
+  RealWorldSkill,
+  WorkShiftResponse,
+} from '../types/content.ts'
 import {
   createDefaultPersonalityState,
   type PersonalityState,
@@ -26,6 +30,7 @@ export interface WorldState {
   }
   inventory: Record<string, number>
   relationships: Record<string, number>
+  economy: EconomyState
   workShiftResponses: WorkShiftResponse[]
   clues: string[]
   flags: Record<string, boolean>
@@ -64,6 +69,7 @@ export function createDefaultWorldState(): WorldState {
     },
     inventory: {},
     relationships: {},
+    economy: { balance: 0, ledger: [] },
     workShiftResponses: [],
     clues: [],
     flags: {},

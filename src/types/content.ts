@@ -34,6 +34,7 @@ export interface WorkShift {
 export interface JobDefinition {
   id: string
   name: string
+  wagePerShift: number
   weeklyShifts: WorkShift[]
 }
 
@@ -44,6 +45,34 @@ export interface WorkShiftResponse {
   jobId: string
   shiftId: string
   response: WorkShiftResponseValue
+}
+
+export interface EconomyConfig {
+  rentAmount: number
+  firstRentDay: number
+  rentIntervalDays: number
+}
+
+export type EconomyLedgerEntry =
+  | {
+      id: string
+      type: 'wages'
+      day: number
+      jobId: string
+      week: number
+      amount: number
+    }
+  | {
+      id: string
+      type: 'rent'
+      day: number
+      dueDay: number
+      amount: number
+    }
+
+export interface EconomyState {
+  balance: number
+  ledger: EconomyLedgerEntry[]
 }
 
 export interface SkillTranslation {

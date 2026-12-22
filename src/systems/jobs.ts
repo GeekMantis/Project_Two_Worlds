@@ -47,6 +47,9 @@ function isJob(value: unknown): value is JobDefinition {
     !isRecord(value) ||
     !isNonEmptyString(value.id) ||
     !isNonEmptyString(value.name) ||
+    typeof value.wagePerShift !== 'number' ||
+    !Number.isSafeInteger(value.wagePerShift) ||
+    value.wagePerShift <= 0 ||
     !Array.isArray(value.weeklyShifts) ||
     value.weeklyShifts.length === 0 ||
     !value.weeklyShifts.every(isWorkShift)
@@ -131,6 +134,14 @@ export function respondToWorkShift(
   if (!shift) throw new Error(`Unknown work shift: ${shiftId}`)
 
   const week = getCurrentWorkWeek(state.realWorldTime.day)
+  if (
+    state.economy.ledger.some(
+      (entry) =>
+        entry.type === 'wages' && entry.jobId === job.id && entry.week === week,
+    )
+  ) {
+    throw new Error(`Work week ${week} has already been paid`)
+  }
   const workShiftResponses = state.workShiftResponses.filter(
     (entry) =>
       entry.week !== week ||
@@ -149,5 +160,77 @@ export function respondToWorkShift(
         response,
       },
     ],
+  }
+}
+
+export function payWeeklyWages(
+  state: WorldState,
+  job: JobDefinition,
+  week: number,
+): WorldState {
+  if (!Number.isSafeInteger(week) || week < 1) {
+    throw new Error('Work week must be a positive safe integer')
+  }
+  if (!Number.isSafeInteger(job.wagePerShift) || job.wagePerShift <= 0) {
+    throw new Error(`Invalid wage for job: ${job.id}`)
+  }
+  if (
+    !Number.isSafeInteger(state.economy.balance) ||
+    state.economy.balance < 0
+  ) {
+    throw new Error('Invalid economy balance')
+  }
+
+  const weekEndDay = week * 7
+  if (
+    !Number.isSafeInteger(weekEndDay) ||
+    !Number.isSafeInteger(state.realWorldTime.day) ||
+    state.realWorldTime.day < weekEndDay
+  ) {
+    throw new Error(`Work week ${week} has not ended`)
+  }
+
+  const payrollId = JSON.stringify(['wages', job.id, week])
+  if (state.economy.ledger.some((entry) => entry.id === payrollId)) {
+    return state
+  }
+
+  const validShiftIds = new Set(job.weeklyShifts.map((shift) => shift.id))
+  const acceptedShiftIds = new Set(
+    state.workShiftResponses
+      .filter(
+        (entry) =>
+          entry.week === week &&
+          entry.jobId === job.id &&
+          entry.response === 'accepted' &&
+          validShiftIds.has(entry.shiftId),
+      )
+      .map((entry) => entry.shiftId),
+  )
+  const amount = acceptedShiftIds.size * job.wagePerShift
+  if (!Number.isSafeInteger(amount)) {
+    throw new Error('Weekly wages exceed the safe integer range')
+  }
+
+  const balance = state.economy.balance + amount
+  if (!Number.isSafeInteger(balance)) {
+    throw new Error('Economy balance exceeds the safe integer range')
+  }
+  return {
+    ...state,
+    economy: {
+      balance,
+      ledger: [
+        ...state.economy.ledger,
+        {
+          id: payrollId,
+          type: 'wages',
+          day: state.realWorldTime.day,
+          jobId: job.id,
+          week,
+          amount,
+        },
+      ],
+    },
   }
 }
