@@ -14,3 +14,22 @@ export interface CharacterBackground {
   startingRelationship: string
   fantasyEcho: string
 }
+
+export interface DialogueChoice {
+  id: string
+  text: string
+  nextNodeId?: string
+}
+
+export interface DialogueNode {
+  id: string
+  speaker: string
+  text: string
+  choices: DialogueChoice[]
+}
+
+export interface Dialogue {
+  id: string
+  startNodeId: string
+  nodes: DialogueNode[]
+}
