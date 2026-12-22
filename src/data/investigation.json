@@ -1,0 +1,18 @@
+{
+  "id": "echo-origins",
+  "clues": [
+    {
+      "id": "duplicated-terminal-log",
+      "title": "Duplicated terminal maintenance log",
+      "description": "A public terminal's maintenance log records the same unexplained signal scan twice, moments before its display glitches.",
+      "world": "real-world",
+      "supportsHypotheses": ["echo-maps-magical-signals"]
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "echo-maps-magical-signals",
+      "description": "ECHO is using public devices to map magical phenomena."
+    }
+  ]
+}

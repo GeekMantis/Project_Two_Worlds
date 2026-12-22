@@ -109,6 +109,25 @@ export interface GlitchDefinition {
   trigger: GlitchTriggerCondition
 }
 
+export interface InvestigationClue {
+  id: string
+  title: string
+  description: string
+  world: 'real-world' | 'asterra'
+  supportsHypotheses: string[]
+}
+
+export interface InvestigationHypothesis {
+  id: string
+  description: string
+}
+
+export interface InvestigationGraph {
+  id: string
+  clues: InvestigationClue[]
+  hypotheses: InvestigationHypothesis[]
+}
+
 export interface EconomyConfig {
   rentAmount: number
   firstRentDay: number

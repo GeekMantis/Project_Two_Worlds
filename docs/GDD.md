@@ -204,6 +204,8 @@ Each NPC has independent trust, affection, and conflict values saved in WorldSta
 
 Investigation is a clue graph rather than a generic highlighted-object system. The player collects evidence, tags hypotheses, and selects a conclusion. Wrong conclusions are stored as bad leads, can affect NPC trust, and can be corrected rather than instantly reset.
 
+The opening graph includes a duplicated public-terminal maintenance log that supports the hypothesis that ECHO is mapping magical signals through public devices.
+
 ### Social encounters
 
 Real-World encounters use tactical turn-based or timed dialogue depending on tension. The player chooses an approach and supporting skill.
