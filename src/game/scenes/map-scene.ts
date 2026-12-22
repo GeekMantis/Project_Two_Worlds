@@ -1,5 +1,8 @@
 import Phaser from 'phaser'
+import { loadWorldState } from '../../systems/save-state.ts'
+import { createDefaultWorldState } from '../../systems/world-state.ts'
 import { getGamepadMovementInput } from '../gamepad-input.ts'
+import { formatHudText } from '../hud.ts'
 import { isInteractionInRange } from '../interaction.ts'
 import { calculateMovementVelocity } from '../player-movement.ts'
 import { TEST_MAP_CONFIG } from './map-config.ts'
@@ -68,6 +71,26 @@ export class MapScene extends Phaser.Scene {
       left: 'A',
       right: 'D',
     }) as Record<'up' | 'down' | 'left' | 'right', Phaser.Input.Keyboard.Key>
+
+    this.add
+      .text(
+        316,
+        4,
+        formatHudText(
+          loadWorldState(localStorage) ?? createDefaultWorldState(),
+        ),
+        {
+          color: '#f8fafc',
+          fontFamily: 'monospace',
+          fontSize: '8px',
+          backgroundColor: '#0f172a',
+          lineSpacing: 2,
+        },
+      )
+      .setOrigin(1, 0)
+      .setPadding(4)
+      .setScrollFactor(0)
+      .setDepth(1000)
   }
 
   update(): void {
