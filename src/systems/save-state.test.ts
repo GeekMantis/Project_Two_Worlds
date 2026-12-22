@@ -35,6 +35,16 @@ describe('save state', () => {
     expect(loadWorldState(storage)).toEqual(state)
   })
 
+  it('adds empty skill experience when loading a save from before progression', () => {
+    const state = createDefaultWorldState()
+    const legacyPlayer = { skills: state.player.skills }
+    const legacyState = { ...state, player: legacyPlayer }
+
+    expect(
+      deserializeWorldState(JSON.stringify(legacyState)).player.skillExperience,
+    ).toEqual({})
+  })
+
   it('rejects invalid saved state', () => {
     expect(() => deserializeWorldState('{"currentWorld":"unknown"}')).toThrow(
       'Invalid saved WorldState',

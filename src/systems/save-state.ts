@@ -8,6 +8,10 @@ export interface StorageLike {
 
 export const SAVE_KEY = 'project-two-worlds-save'
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 export function serializeWorldState(state: WorldState): string {
   return JSON.stringify(state)
 }
@@ -16,14 +20,15 @@ export function deserializeWorldState(serialized: string): WorldState {
   const value: unknown = JSON.parse(serialized)
 
   if (
-    typeof value !== 'object' ||
-    value === null ||
+    !isRecord(value) ||
     !('currentWorld' in value) ||
     (value.currentWorld !== 'real-world' && value.currentWorld !== 'asterra') ||
     !('realWorldTime' in value) ||
-    typeof value.realWorldTime !== 'object' ||
-    value.realWorldTime === null ||
+    !isRecord(value.realWorldTime) ||
     !('player' in value) ||
+    !isRecord(value.player) ||
+    !('skills' in value.player) ||
+    !isRecord(value.player.skills) ||
     !('inventory' in value) ||
     !('relationships' in value) ||
     !('clues' in value) ||
@@ -32,7 +37,20 @@ export function deserializeWorldState(serialized: string): WorldState {
     throw new Error('Invalid saved WorldState')
   }
 
-  return value as WorldState
+  const skillExperience =
+    'skillExperience' in value.player ? value.player.skillExperience : {}
+
+  if (!isRecord(skillExperience)) {
+    throw new Error('Invalid saved WorldState')
+  }
+
+  return {
+    ...value,
+    player: {
+      ...value.player,
+      skillExperience,
+    },
+  } as WorldState
 }
 
 export function saveWorldState(

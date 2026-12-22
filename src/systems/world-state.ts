@@ -1,3 +1,5 @@
+import type { RealWorldSkill } from '../types/content.ts'
+
 export type WorldId = 'real-world' | 'asterra'
 
 export interface WorldState {
@@ -12,6 +14,7 @@ export interface WorldState {
   }
   player: {
     skills: Record<string, number>
+    skillExperience: Record<string, number>
   }
   inventory: Record<string, number>
   relationships: Record<string, number>
@@ -45,6 +48,7 @@ export function createDefaultWorldState(): WorldState {
     },
     player: {
       skills: {},
+      skillExperience: {},
     },
     inventory: {},
     relationships: {},
@@ -96,12 +100,26 @@ export function applyCharacterCreation(
   state: WorldState,
   backgroundId: string,
   startingTrait: string,
+  startingSkills: Partial<Record<RealWorldSkill, number>> = {},
 ): WorldState {
   return {
     ...state,
     character: {
       backgroundId,
       startingTrait,
+    },
+    player: {
+      ...state.player,
+      skills: {
+        ...state.player.skills,
+        ...startingSkills,
+      },
+      skillExperience: {
+        ...state.player.skillExperience,
+        ...Object.fromEntries(
+          Object.keys(startingSkills).map((skillId) => [skillId, 0]),
+        ),
+      },
     },
   }
 }
