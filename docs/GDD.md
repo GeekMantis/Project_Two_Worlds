@@ -161,6 +161,10 @@ Jobs provide money and skill practice on weekly schedules. Leaving a job or chan
 
 The economy uses a bounded currency with rent, food, transportation, repair, and crafting costs. The demo should never require grinding to progress.
 
+### Dialogue
+
+Dialogue content is stored as JSON. Each conversation names a start node; nodes contain a speaker, line, and choices that may lead to another node or end the conversation.
+
 ## 6. Real-World life systems
 
 ### Jobs and economy

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "first-shift",
+    "startNodeId": "greeting",
+    "nodes": [
+      {
+        "id": "greeting",
+        "speaker": "Mara",
+        "text": "Glad you could make it. We need to sort out your first shift.",
+        "choices": [
+          {
+            "id": "ask-hours",
+            "text": "What hours am I covering?",
+            "nextNodeId": "schedule"
+          },
+          {
+            "id": "offer-help",
+            "text": "I can help set up before we open.",
+            "nextNodeId": "setup"
+          }
+        ]
+      },
+      {
+        "id": "schedule",
+        "speaker": "Mara",
+        "text": "The afternoon shift is yours. I'll show you the routine when you arrive.",
+        "choices": []
+      },
+      {
+        "id": "setup",
+        "speaker": "Mara",
+        "text": "Thanks. We'll get everything ready together.",
+        "choices": []
+      }
+    ]
+  }
+]
