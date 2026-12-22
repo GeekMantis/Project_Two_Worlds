@@ -15,6 +15,14 @@ describe('WorldState', () => {
     expect(state.currentWorld).toBe('real-world')
     expect(state.realWorldTime.day).toBe(1)
     expect(state.flags).toEqual({})
+    expect(state.player.personality).toEqual({
+      direct: 0,
+      diplomatic: 0,
+      analytical: 0,
+      empathic: 0,
+      pragmatic: 0,
+      reckless: 0,
+    })
   })
 
   it('sets world flags without mutating the original state', () => {
@@ -70,12 +78,14 @@ describe('WorldState', () => {
     })
     expect(changed.player.skills).toEqual({ repair: 2, fitness: 1 })
     expect(changed.player.skillExperience).toEqual({ repair: 0, fitness: 0 })
+    expect(changed.player.personality.analytical).toBe(1)
   })
 
   it('preserves existing player progress when applying character choices', () => {
     const state = createDefaultWorldState()
     state.player.skills.cooking = 1
     state.player.skillExperience.cooking = 20
+    state.player.personality.pragmatic = 2
 
     const changed = applyCharacterCreation(state, 'student', 'direct', {
       coding: 1,
@@ -86,5 +96,7 @@ describe('WorldState', () => {
       cooking: 20,
       coding: 0,
     })
+    expect(changed.player.personality.pragmatic).toBe(2)
+    expect(changed.player.personality.direct).toBe(1)
   })
 })
