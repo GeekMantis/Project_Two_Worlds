@@ -211,6 +211,8 @@ Real-World encounters use tactical turn-based or timed dialogue depending on ten
 | Deception | Overconfidence, poor security | Close relationships with evidence |
 | Stealth | Procedural control, fixed patrols | Adaptive or AI-monitored systems |
 
+Each turn checks the selected approach's supporting skill. A strong matchup adds progress and relieves tension; a weak matchup reduces progress and raises tension. Encounters end when the player reaches the goal, tension reaches its limit, or turns run out.
+
 ## 7. Fantasy combat and job system
 
 ### Recommended model

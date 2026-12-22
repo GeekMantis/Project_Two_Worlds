@@ -9,8 +9,16 @@ export const PERSONALITY_TRAITS = [
 
 export type PersonalityTrait = (typeof PERSONALITY_TRAITS)[number]
 
-export type RealWorldSkill =
-  'coding' | 'cooking' | 'repair' | 'fitness' | 'debate' | 'investigation'
+export const REAL_WORLD_SKILLS = [
+  'coding',
+  'cooking',
+  'repair',
+  'fitness',
+  'debate',
+  'investigation',
+] as const
+
+export type RealWorldSkill = (typeof REAL_WORLD_SKILLS)[number]
 
 export const WORK_DAYS = [
   'monday',
@@ -45,6 +53,31 @@ export interface WorkShiftResponse {
   jobId: string
   shiftId: string
   response: WorkShiftResponseValue
+}
+
+export interface SocialEncounterApproach {
+  id: string
+  name: string
+  skillId: RealWorldSkill
+  minimumLevel: number
+  progress: number
+  tensionChange: number
+  strongAgainst: string[]
+  weakAgainst: string[]
+}
+
+export interface SocialEncounterDefinition {
+  id: string
+  name: string
+  npcId: string
+  situationTags: string[]
+  startingTension: number
+  maxTension: number
+  goalProgress: number
+  maxTurns: number
+  pressurePerTurn: number
+  failureTension: number
+  approaches: SocialEncounterApproach[]
 }
 
 export interface EconomyConfig {

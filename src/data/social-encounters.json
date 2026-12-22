@@ -1,0 +1,56 @@
+[
+  {
+    "id": "mara-workplace-mediation",
+    "name": "A workplace misunderstanding",
+    "npcId": "mara",
+    "situationTags": ["misunderstanding", "emotional-urgency"],
+    "startingTension": 1,
+    "maxTension": 5,
+    "goalProgress": 3,
+    "maxTurns": 3,
+    "pressurePerTurn": 1,
+    "failureTension": 2,
+    "approaches": [
+      {
+        "id": "negotiation",
+        "name": "Find common ground",
+        "skillId": "debate",
+        "minimumLevel": 1,
+        "progress": 1,
+        "tensionChange": -1,
+        "strongAgainst": ["fear", "misunderstanding"],
+        "weakAgainst": ["bad-faith", "entrenched-ideology"]
+      },
+      {
+        "id": "debate",
+        "name": "Challenge the inconsistency",
+        "skillId": "debate",
+        "minimumLevel": 1,
+        "progress": 1,
+        "tensionChange": 0,
+        "strongAgainst": ["inconsistency", "misinformation"],
+        "weakAgainst": ["emotional-urgency"]
+      },
+      {
+        "id": "deception",
+        "name": "Bluff with confidence",
+        "skillId": "coding",
+        "minimumLevel": 1,
+        "progress": 2,
+        "tensionChange": 1,
+        "strongAgainst": ["overconfidence", "poor-security"],
+        "weakAgainst": ["close-relationship", "evidence"]
+      },
+      {
+        "id": "stealth",
+        "name": "Avoid the confrontation",
+        "skillId": "investigation",
+        "minimumLevel": 2,
+        "progress": 1,
+        "tensionChange": -1,
+        "strongAgainst": ["procedural-control", "fixed-patrols"],
+        "weakAgainst": ["adaptive-systems", "ai-monitored-systems"]
+      }
+    ]
+  }
+]
