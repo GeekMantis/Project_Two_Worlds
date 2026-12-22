@@ -70,12 +70,36 @@ export function deserializeWorldState(serialized: string): WorldState {
     }
   }
 
+  const savedStartingTrait = isRecord(value.character)
+    ? value.character.startingTrait
+    : null
+  const personalityFocus =
+    'personalityFocus' in value.player
+      ? value.player.personalityFocus
+      : isPersonalityTrait(savedStartingTrait)
+        ? savedStartingTrait
+        : null
+  const recentPersonalityDecision =
+    'recentPersonalityDecision' in value.player
+      ? value.player.recentPersonalityDecision
+      : null
+
+  if (
+    (personalityFocus !== null && !isPersonalityTrait(personalityFocus)) ||
+    (recentPersonalityDecision !== null &&
+      !isPersonalityTrait(recentPersonalityDecision))
+  ) {
+    throw new Error('Invalid saved WorldState')
+  }
+
   return {
     ...value,
     player: {
       ...value.player,
       skillExperience,
       personality,
+      personalityFocus,
+      recentPersonalityDecision,
     },
   } as WorldState
 }

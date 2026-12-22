@@ -21,6 +21,8 @@ export interface WorldState {
     skills: Record<string, number>
     skillExperience: Record<string, number>
     personality: PersonalityState
+    personalityFocus: PersonalityTrait | null
+    recentPersonalityDecision: PersonalityTrait | null
   }
   inventory: Record<string, number>
   relationships: Record<string, number>
@@ -56,6 +58,8 @@ export function createDefaultWorldState(): WorldState {
       skills: {},
       skillExperience: {},
       personality: createDefaultPersonalityState(),
+      personalityFocus: null,
+      recentPersonalityDecision: null,
     },
     inventory: {},
     relationships: {},
@@ -131,6 +135,8 @@ export function applyCharacterCreation(
         ...state.player.personality,
         [startingTrait]: Math.max(state.player.personality[startingTrait], 1),
       },
+      personalityFocus: startingTrait,
+      recentPersonalityDecision: null,
     },
   }
 }

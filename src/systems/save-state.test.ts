@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { applyPersonalityDecision } from './personality'
 import {
   deserializeWorldState,
   loadWorldState,
@@ -35,6 +36,21 @@ describe('save state', () => {
     expect(loadWorldState(storage)).toEqual(state)
   })
 
+  it('persists personality decisions and established focus', () => {
+    const initial = applyCharacterCreation(
+      createDefaultWorldState(),
+      'student',
+      'direct',
+      { coding: 1 },
+    )
+    const state = applyPersonalityDecision(initial, 'diplomatic')
+    const restored = deserializeWorldState(serializeWorldState(state))
+
+    expect(restored.player.personality.diplomatic).toBe(1)
+    expect(restored.player.personalityFocus).toBe('direct')
+    expect(restored.player.recentPersonalityDecision).toBe('diplomatic')
+  })
+
   it('adds empty skill experience when loading a save from before progression', () => {
     const state = applyCharacterCreation(
       createDefaultWorldState(),
@@ -52,6 +68,14 @@ describe('save state', () => {
       deserializeWorldState(JSON.stringify(legacyState)).player.personality
         .analytical,
     ).toBe(1)
+    expect(
+      deserializeWorldState(JSON.stringify(legacyState)).player
+        .personalityFocus,
+    ).toBe('analytical')
+    expect(
+      deserializeWorldState(JSON.stringify(legacyState)).player
+        .recentPersonalityDecision,
+    ).toBeNull()
   })
 
   it('rejects invalid saved personality points', () => {

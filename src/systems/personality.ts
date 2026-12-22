@@ -1,3 +1,5 @@
+import type { WorldState } from './world-state.ts'
+
 export const PERSONALITY_TRAITS = [
   'direct',
   'diplomatic',
@@ -9,6 +11,8 @@ export const PERSONALITY_TRAITS = [
 
 export type PersonalityTrait = (typeof PERSONALITY_TRAITS)[number]
 export type PersonalityState = Record<PersonalityTrait, number>
+
+export const PERSONALITY_SWITCH_MARGIN = 1
 
 export function createDefaultPersonalityState(): PersonalityState {
   return {
@@ -43,4 +47,51 @@ export function isPersonalityState(value: unknown): value is PersonalityState {
       typeof points === 'number' && Number.isSafeInteger(points) && points >= 0
     )
   })
+}
+
+export function applyPersonalityDecision(
+  state: WorldState,
+  trait: string,
+): WorldState {
+  if (!isPersonalityTrait(trait)) {
+    throw new Error(`Unknown personality trait: ${trait}`)
+  }
+
+  if (!isPersonalityState(state.player.personality)) {
+    throw new Error('Invalid personality points')
+  }
+
+  const points = state.player.personality[trait] + 1
+  if (!Number.isSafeInteger(points)) {
+    throw new Error(
+      `Personality points exceed the safe integer range: ${trait}`,
+    )
+  }
+
+  const currentFocus = state.player.personalityFocus
+  if (currentFocus !== null && !isPersonalityTrait(currentFocus)) {
+    throw new Error('Invalid personality focus')
+  }
+
+  const focusPoints =
+    currentFocus === null ? 0 : state.player.personality[currentFocus]
+  const personalityFocus =
+    currentFocus === null ||
+    trait === currentFocus ||
+    points >= focusPoints + PERSONALITY_SWITCH_MARGIN
+      ? trait
+      : currentFocus
+
+  return {
+    ...state,
+    player: {
+      ...state.player,
+      personality: {
+        ...state.player.personality,
+        [trait]: points,
+      },
+      personalityFocus,
+      recentPersonalityDecision: trait,
+    },
+  }
 }

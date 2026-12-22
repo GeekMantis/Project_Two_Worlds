@@ -117,6 +117,8 @@ The system uses visible core traits rather than a hidden morality score.
 
 Every trait is stored as nonnegative integer points. All traits begin at 0, and the selected starting trait begins at 1.
 
+Each decision adds 1 point to its chosen trait. The established personality stays active on ties and changes only when a different trait leads in points.
+
 | Trait | Gained through | Effects |
 |---|---|---|
 | Direct | Clear demands and confrontation | Faster intimidation and decisive outcomes |
