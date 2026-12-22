@@ -44,6 +44,15 @@ describe('social encounter content', () => {
     ).toBe(false)
     expect(
       isSocialEncounterContent([
+        encounter,
+        {
+          ...encounter,
+          id: 'another-encounter',
+        },
+      ]),
+    ).toBe(false)
+    expect(
+      isSocialEncounterContent([
         {
           ...encounter,
           approaches: [encounter.approaches[0], { ...encounter.approaches[0] }],
@@ -62,6 +71,21 @@ describe('social encounter content', () => {
               weakAgainst: [...negotiation.weakAgainst, 'misunderstanding'],
             },
           ],
+        },
+      ]),
+    ).toBe(false)
+
+    expect(
+      isSocialEncounterContent([
+        {
+          ...encounter,
+          resolution: {
+            ...encounter.resolution,
+            success: {
+              ...encounter.resolution.success,
+              relationships: { reputation: 1 },
+            },
+          },
         },
       ]),
     ).toBe(false)
@@ -95,7 +119,7 @@ describe('social encounter turns', () => {
     })
   })
 
-  it('makes a weak approach add tension and can fail on the turn limit', () => {
+  it('makes a weak approach add tension and fail at the tension limit', () => {
     let state = startSocialEncounter(encounter)
 
     const firstTurn = playSocialEncounterTurn(state, encounter, 'debate', {
@@ -109,6 +133,23 @@ describe('social encounter turns', () => {
       debate: 1,
     })
     expect(secondTurn.state.outcome).toBe('failure')
+  })
+
+  it('fails when the turn limit is reached before the progress goal', () => {
+    const shortEncounter = {
+      ...encounter,
+      maxTension: 10,
+      maxTurns: 1,
+      pressurePerTurn: 0,
+    }
+    const state = startSocialEncounter(shortEncounter)
+    const result = playSocialEncounterTurn(state, shortEncounter, 'deception', {
+      coding: 1,
+    })
+
+    expect(result.state.progress).toBeLessThan(shortEncounter.goalProgress)
+    expect(result.state.tension).toBeLessThan(shortEncounter.maxTension)
+    expect(result.state.outcome).toBe('failure')
   })
 
   it('fails a skill check and succeeds when progress reaches the goal', () => {
