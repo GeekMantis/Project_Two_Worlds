@@ -36,6 +36,10 @@ The M0 foundation and future demo releases are published at:
 
 <https://geekmantis.github.io/Project_Two_Worlds/>
 
+## Latest release
+
+**[v0.0.4 — M3 Character and Progression](https://github.com/GeekMantis/Project_Two_Worlds/releases/tag/v0.0.4)** adds character creation, skill progression, personality, a demo HUD, and pause/settings controls.
+
 ## Repository workflow
 
 Contributions use the branch and pull request workflow described in [CONTRIBUTING.md](CONTRIBUTING.md). Work is planned through GitHub Issues, milestones, and the Two Worlds Roadmap project board.
