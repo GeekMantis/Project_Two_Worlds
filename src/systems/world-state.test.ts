@@ -61,11 +61,30 @@ describe('WorldState', () => {
       createDefaultWorldState(),
       'mechanic',
       'analytical',
+      { repair: 2, fitness: 1 },
     )
 
     expect(changed.character).toEqual({
       backgroundId: 'mechanic',
       startingTrait: 'analytical',
+    })
+    expect(changed.player.skills).toEqual({ repair: 2, fitness: 1 })
+    expect(changed.player.skillExperience).toEqual({ repair: 0, fitness: 0 })
+  })
+
+  it('preserves existing player progress when applying character choices', () => {
+    const state = createDefaultWorldState()
+    state.player.skills.cooking = 1
+    state.player.skillExperience.cooking = 20
+
+    const changed = applyCharacterCreation(state, 'student', 'direct', {
+      coding: 1,
+    })
+
+    expect(changed.player.skills).toEqual({ cooking: 1, coding: 1 })
+    expect(changed.player.skillExperience).toEqual({
+      cooking: 20,
+      coding: 0,
     })
   })
 })

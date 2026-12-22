@@ -103,10 +103,17 @@ export class CharacterCreationScene extends Phaser.Scene {
           this.registry.set('startingTrait', selected.id)
           const backgroundId =
             this.registry.get('characterBackground')?.toString() ?? 'student'
+          const background = backgrounds.find(
+            (option) => option.id === backgroundId,
+          )
+          if (!background) {
+            throw new Error(`Unknown character background: ${backgroundId}`)
+          }
           const state = applyCharacterCreation(
             createDefaultWorldState(),
             backgroundId,
             selected.id,
+            background.startingSkills,
           )
           saveWorldState(localStorage, state)
           this.scene.start(SceneKeys.Map)
