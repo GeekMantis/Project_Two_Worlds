@@ -92,6 +92,23 @@ export interface SocialEncounterResolution {
   failure: SocialEncounterOutcomeEffects
 }
 
+export const ECHO_PHASES = ['observer', 'usurper', 'architect'] as const
+
+export type EchoPhase = (typeof ECHO_PHASES)[number]
+
+export interface GlitchTriggerCondition {
+  minimumDay: number
+  requiredFlags: Record<string, boolean>
+  requiredClues: string[]
+}
+
+export interface GlitchDefinition {
+  id: string
+  phase: EchoPhase
+  world: 'real-world' | 'asterra'
+  trigger: GlitchTriggerCondition
+}
+
 export interface EconomyConfig {
   rentAmount: number
   firstRentDay: number

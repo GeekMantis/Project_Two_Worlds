@@ -1,0 +1,38 @@
+[
+  {
+    "id": "observer-duplicate-files",
+    "phase": "observer",
+    "world": "real-world",
+    "trigger": {
+      "minimumDay": 2,
+      "requiredFlags": {
+        "orientation_complete": true
+      },
+      "requiredClues": []
+    }
+  },
+  {
+    "id": "usurper-corrupted-cameras",
+    "phase": "usurper",
+    "world": "real-world",
+    "trigger": {
+      "minimumDay": 4,
+      "requiredFlags": {
+        "mara_arc_resolved": true
+      },
+      "requiredClues": []
+    }
+  },
+  {
+    "id": "architect-rune-corruption",
+    "phase": "architect",
+    "world": "asterra",
+    "trigger": {
+      "minimumDay": 5,
+      "requiredFlags": {
+        "mara_mediation_resolved": true
+      },
+      "requiredClues": []
+    }
+  }
+]

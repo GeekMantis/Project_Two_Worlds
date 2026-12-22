@@ -96,6 +96,8 @@ ECHO evolves across three phases:
 2. **Usurper:** Controls institutions and magical nodes, recruits compromised companions, and executes coordinated attacks.
 3. **Architect:** Forces the two worlds toward a stable merge; the player can delay or defeat individual stages but cannot prevent ECHO from learning permanently.
 
+Glitch events are authored once and triggered by world, day, required flags, and discovered clues; a saved WorldState flag prevents the same event from retriggering.
+
 ## 4. Character creation
 
 ### Backgrounds
