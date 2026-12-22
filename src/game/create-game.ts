@@ -4,6 +4,7 @@ import { applyIntegerPixelScale } from './pixel-scaling.ts'
 import { BootScene } from './scenes/boot-scene.ts'
 import { CharacterCreationScene } from './scenes/character-creation-scene.ts'
 import { MapScene } from './scenes/map-scene.ts'
+import { PauseScene } from './scenes/pause-scene.ts'
 import { PreloadScene } from './scenes/preload-scene.ts'
 import { TitleScene } from './scenes/title-scene.ts'
 
@@ -30,6 +31,7 @@ export function createGame(parent: string): Phaser.Game {
       TitleScene,
       CharacterCreationScene,
       MapScene,
+      PauseScene,
     ],
   })
 

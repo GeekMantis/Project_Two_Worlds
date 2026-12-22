@@ -5,6 +5,7 @@ import { getGamepadMovementInput } from '../gamepad-input.ts'
 import { formatHudText } from '../hud.ts'
 import { isInteractionInRange } from '../interaction.ts'
 import { calculateMovementVelocity } from '../player-movement.ts'
+import { loadGameSettings } from '../settings.ts'
 import { TEST_MAP_CONFIG } from './map-config.ts'
 import { SceneKeys } from './scene-keys.ts'
 
@@ -54,6 +55,11 @@ export class MapScene extends Phaser.Scene {
       this.physics.add.collider(this.player, groundLayer)
     }
     this.cameras.main.startFollow(this.player, true, 1, 1)
+    this.sound.volume = loadGameSettings(localStorage).masterVolume
+    this.input.keyboard?.on('keydown-ESC', () => {
+      this.scene.pause()
+      this.scene.launch(SceneKeys.Pause)
+    })
 
     this.add
       .text(48, 32, 'SIGNPOST', {
