@@ -163,7 +163,7 @@ The economy uses a bounded currency with rent, food, transportation, repair, and
 
 ### Dialogue
 
-Dialogue content is stored as JSON. Each conversation names a start node; nodes contain a speaker, line, and choices that may lead to another node or end the conversation.
+Dialogue content is stored as JSON. Each conversation names a start node; nodes contain a speaker, line, and choices that may lead to another node or end the conversation. Choices can require world flags, skill levels, or personality traits, and apply JSON-defined consequences to flags, inventory, relationships, personality, or skill experience.
 
 ## 6. Real-World life systems
 

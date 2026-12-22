@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import dialogueContent from '../data/dialogues.json'
-import { isDialogue, isDialogueContent, loadDialogues } from './dialogue'
+import {
+  getAvailableDialogueChoices,
+  isDialogue,
+  isDialogueContent,
+  loadDialogues,
+  selectDialogueChoice,
+} from './dialogue'
+import { createDefaultWorldState } from './world-state'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -82,5 +89,82 @@ describe('dialogue content', () => {
     await expect(loadDialogues('/dialogues.json')).rejects.toThrow(
       'Invalid content',
     )
+  })
+
+  it('filters choices against skills, traits, and flags', () => {
+    const dialogue = dialogueContent[0]
+    if (!dialogue || !isDialogue(dialogue)) {
+      throw new Error('Expected valid dialogue fixture')
+    }
+
+    const state = createDefaultWorldState()
+    expect(
+      getAvailableDialogueChoices(dialogue, 'greeting', state).map(
+        (choice) => choice.id,
+      ),
+    ).toEqual(['ask-orientation'])
+
+    state.player.skills.debate = 1
+    state.flags.orientation_complete = true
+    expect(
+      getAvailableDialogueChoices(dialogue, 'greeting', state).map(
+        (choice) => choice.id,
+      ),
+    ).toEqual(['ask-hours', 'review-shift'])
+
+    state.player.personality.empathic = 1
+    expect(
+      getAvailableDialogueChoices(dialogue, 'greeting', state).map(
+        (choice) => choice.id,
+      ),
+    ).toEqual(['ask-hours', 'offer-help', 'review-shift'])
+  })
+
+  it('applies choice consequences and returns the next node', () => {
+    const dialogue = dialogueContent[0]
+    if (!dialogue || !isDialogue(dialogue)) {
+      throw new Error('Expected valid dialogue fixture')
+    }
+
+    const state = createDefaultWorldState()
+    state.player.skills.debate = 1
+    const result = selectDialogueChoice(
+      dialogue,
+      'greeting',
+      'ask-hours',
+      state,
+    )
+
+    expect(result.nextNodeId).toBe('schedule')
+    expect(result.state.flags.asked_mara_about_shift).toBe(true)
+    expect(result.state.inventory['shift-note']).toBe(1)
+    expect(result.state.player.skillExperience.debate).toBe(10)
+
+    state.player.personality.empathic = 1
+    const empathicResult = selectDialogueChoice(
+      dialogue,
+      'greeting',
+      'offer-help',
+      state,
+    )
+    expect(empathicResult.state.relationships.mara).toBe(1)
+    expect(empathicResult.state.player.personality.empathic).toBe(2)
+    expect(empathicResult.state.player.personalityFocus).toBe('empathic')
+  })
+
+  it('does not allow selecting a choice whose requirements are unmet', () => {
+    const dialogue = dialogueContent[0]
+    if (!dialogue || !isDialogue(dialogue)) {
+      throw new Error('Expected valid dialogue fixture')
+    }
+
+    expect(() =>
+      selectDialogueChoice(
+        dialogue,
+        'greeting',
+        'offer-help',
+        createDefaultWorldState(),
+      ),
+    ).toThrow('Dialogue choice is unavailable')
   })
 })
