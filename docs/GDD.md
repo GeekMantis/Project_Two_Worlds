@@ -313,6 +313,8 @@ No MMO feature should require the solo build to depend on a network server.
 | Animation | 3 to 4-frame idle/walk cycles; hand-authored combat poses |
 | UI | Clean pixel panels with transparent modern keyboard/gamepad navigation |
 
+The demo map HUD is fixed to the camera and shows the current world and time, character background and personality focus, and skill levels.
+
 The camera uses restrained character focus and no dynamic resolution that breaks the pixel grid.
 
 ### Audio direction
