@@ -41,6 +41,26 @@ function isInventory(value: unknown): value is Record<string, number> {
   )
 }
 
+function isShopStock(
+  value: unknown,
+): value is Record<string, Record<string, number>> {
+  return (
+    isRecord(value) &&
+    Object.entries(value).every(
+      ([shopId, stock]) =>
+        isNonEmptyString(shopId) &&
+        isRecord(stock) &&
+        Object.entries(stock).every(
+          ([itemId, quantity]) =>
+            isNonEmptyString(itemId) &&
+            typeof quantity === 'number' &&
+            Number.isSafeInteger(quantity) &&
+            quantity >= 0,
+        ),
+    )
+  )
+}
+
 function isWorkShiftResponseValue(
   value: unknown,
 ): value is WorkShiftResponseValue {
@@ -123,6 +143,7 @@ export function deserializeWorldState(serialized: string): WorldState {
     !('skills' in value.player) ||
     !isRecord(value.player.skills) ||
     !isInventory(value.inventory) ||
+    ('shopStock' in value && !isShopStock(value.shopStock)) ||
     !('relationships' in value) ||
     !('clues' in value) ||
     !('flags' in value)
@@ -142,6 +163,11 @@ export function deserializeWorldState(serialized: string): WorldState {
   const economy =
     'economy' in value ? value.economy : { balance: 0, ledger: [] }
   if (!isEconomyState(economy)) {
+    throw new Error('Invalid saved WorldState')
+  }
+
+  const shopStock = 'shopStock' in value ? value.shopStock : {}
+  if (!isShopStock(shopStock)) {
     throw new Error('Invalid saved WorldState')
   }
 
@@ -193,6 +219,7 @@ export function deserializeWorldState(serialized: string): WorldState {
   return {
     ...value,
     economy,
+    shopStock,
     workShiftResponses,
     player: {
       ...value.player,

@@ -30,6 +30,7 @@ export interface WorldState {
   }
   inventory: Record<string, number>
   relationships: Record<string, number>
+  shopStock: Record<string, Record<string, number>>
   economy: EconomyState
   workShiftResponses: WorkShiftResponse[]
   clues: string[]
@@ -69,6 +70,7 @@ export function createDefaultWorldState(): WorldState {
     },
     inventory: {},
     relationships: {},
+    shopStock: {},
     economy: { balance: 0, ledger: [] },
     workShiftResponses: [],
     clues: [],
