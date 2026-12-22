@@ -1,15 +1,8 @@
+import { PERSONALITY_TRAITS, type PersonalityTrait } from '../types/content.ts'
 import type { WorldState } from './world-state.ts'
 
-export const PERSONALITY_TRAITS = [
-  'direct',
-  'diplomatic',
-  'analytical',
-  'empathic',
-  'pragmatic',
-  'reckless',
-] as const
+export { PERSONALITY_TRAITS, type PersonalityTrait } from '../types/content.ts'
 
-export type PersonalityTrait = (typeof PERSONALITY_TRAITS)[number]
 export type PersonalityState = Record<PersonalityTrait, number>
 
 export const PERSONALITY_SWITCH_MARGIN = 1

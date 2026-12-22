@@ -11,19 +11,85 @@
           {
             "id": "ask-hours",
             "text": "What hours am I covering?",
-            "nextNodeId": "schedule"
+            "nextNodeId": "schedule",
+            "requirements": [
+              {
+                "type": "skill",
+                "skillId": "debate",
+                "minimumLevel": 1
+              }
+            ],
+            "consequences": [
+              {
+                "type": "set-flag",
+                "flagId": "asked_mara_about_shift",
+                "value": true
+              },
+              {
+                "type": "change-inventory",
+                "itemId": "shift-note",
+                "change": 1
+              },
+              {
+                "type": "skill-experience",
+                "skillId": "debate",
+                "amount": 10
+              }
+            ]
           },
           {
             "id": "offer-help",
             "text": "I can help set up before we open.",
-            "nextNodeId": "setup"
+            "nextNodeId": "setup",
+            "requirements": [
+              {
+                "type": "trait",
+                "trait": "empathic",
+                "minimumPoints": 1
+              }
+            ],
+            "consequences": [
+              {
+                "type": "change-relationship",
+                "npcId": "mara",
+                "change": 1
+              },
+              {
+                "type": "personality-decision",
+                "trait": "empathic"
+              }
+            ]
+          },
+          {
+            "id": "review-shift",
+            "text": "Can I review the orientation notes?",
+            "nextNodeId": "schedule",
+            "requirements": [
+              {
+                "type": "flag",
+                "flagId": "orientation_complete",
+                "value": true
+              }
+            ]
+          },
+          {
+            "id": "ask-orientation",
+            "text": "What should I expect from orientation?",
+            "nextNodeId": "setup",
+            "requirements": [
+              {
+                "type": "flag",
+                "flagId": "orientation_complete",
+                "value": false
+              }
+            ]
           }
         ]
       },
       {
         "id": "schedule",
         "speaker": "Mara",
-        "text": "The afternoon shift is yours. I'll show you the routine when you arrive.",
+        "text": "The afternoon shift is yours. Here is a note with the details.",
         "choices": []
       },
       {
