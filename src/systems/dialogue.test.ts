@@ -147,9 +147,88 @@ describe('dialogue content', () => {
       'offer-help',
       state,
     )
-    expect(empathicResult.state.relationships.mara).toBe(1)
+    expect(empathicResult.state.relationships.mara?.trust).toBe(1)
     expect(empathicResult.state.player.personality.empathic).toBe(2)
     expect(empathicResult.state.player.personalityFocus).toBe('empathic')
+  })
+
+  it('applies relationship consequences to selected dimensions', () => {
+    const dialogue = {
+      id: 'relationship-test',
+      startNodeId: 'greeting',
+      nodes: [
+        {
+          id: 'greeting',
+          speaker: 'Mara',
+          text: 'Thanks for checking in.',
+          choices: [
+            {
+              id: 'offer-support',
+              text: 'Offer support.',
+              consequences: [
+                {
+                  type: 'change-relationship',
+                  npcId: 'mara',
+                  dimension: 'affection',
+                  change: 2,
+                },
+                {
+                  type: 'change-relationship',
+                  npcId: 'mara',
+                  dimension: 'conflict',
+                  change: -1,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    }
+    expect(isDialogue(dialogue)).toBe(true)
+    if (!isDialogue(dialogue))
+      throw new Error('Expected valid dialogue fixture')
+
+    const result = selectDialogueChoice(
+      dialogue,
+      'greeting',
+      'offer-support',
+      createDefaultWorldState(),
+    )
+    expect(result.state.relationships.mara).toEqual({
+      trust: 0,
+      affection: 2,
+      conflict: 0,
+    })
+  })
+
+  it('rejects dialogue consequences with unknown relationship dimensions', () => {
+    const dialogue = {
+      id: 'invalid-relationship-test',
+      startNodeId: 'greeting',
+      nodes: [
+        {
+          id: 'greeting',
+          speaker: 'Mara',
+          text: 'Hello.',
+          choices: [
+            {
+              id: 'invalid',
+              text: 'Change a stat.',
+              consequences: [
+                {
+                  type: 'change-relationship',
+                  npcId: 'mara',
+                  dimension: 'loyalty',
+                  change: 1,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    }
+
+    expect(isDialogue(dialogue)).toBe(false)
   })
 
   it('does not allow selecting a choice whose requirements are unmet', () => {

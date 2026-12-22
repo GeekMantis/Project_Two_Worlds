@@ -84,6 +84,20 @@ export interface EconomyState {
   ledger: EconomyLedgerEntry[]
 }
 
+export const RELATIONSHIP_DIMENSIONS = [
+  'trust',
+  'affection',
+  'conflict',
+] as const
+
+export type RelationshipDimension = (typeof RELATIONSHIP_DIMENSIONS)[number]
+
+export interface RelationshipState {
+  trust: number
+  affection: number
+  conflict: number
+}
+
 export const ITEM_CATEGORIES = [
   'material',
   'tool',
@@ -161,7 +175,12 @@ export type DialogueRequirement =
 export type DialogueConsequence =
   | { type: 'set-flag'; flagId: string; value: boolean }
   | { type: 'change-inventory'; itemId: string; change: number }
-  | { type: 'change-relationship'; npcId: string; change: number }
+  | {
+      type: 'change-relationship'
+      npcId: string
+      change: number
+      dimension?: RelationshipDimension
+    }
   | { type: 'personality-decision'; trait: PersonalityTrait }
   | { type: 'skill-experience'; skillId: string; amount: number }
 

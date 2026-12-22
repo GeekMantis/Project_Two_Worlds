@@ -194,7 +194,7 @@ Crafting uses JSON recipes, components, tools, and skill checks. The demo recipe
 
 ### Relationships
 
-Relationships have trust, affection, and conflict values. NPCs remember promises, absences, secrets, and major choices. A relationship can recover after conflict, but forgiveness has time and action requirements.
+Each NPC has independent trust, affection, and conflict values saved in WorldState. NPCs remember promises, absences, secrets, and major choices. A relationship can recover after conflict, but forgiveness has time and action requirements.
 
 ### Investigation
 

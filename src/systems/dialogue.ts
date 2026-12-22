@@ -7,6 +7,7 @@ import type {
 } from '../types/content.ts'
 import { loadJsonContent } from './content-loader.ts'
 import { applyPersonalityDecision, isPersonalityTrait } from './personality.ts'
+import { changeRelationship, isRelationshipDimension } from './relationships.ts'
 import { addSkillExperience } from './stats.ts'
 import {
   changeWorldStateInventory,
@@ -63,7 +64,12 @@ function isDialogueConsequence(value: unknown): value is DialogueConsequence {
     case 'change-inventory':
       return isNonEmptyString(value.itemId) && isSafeInteger(value.change)
     case 'change-relationship':
-      return isNonEmptyString(value.npcId) && isSafeInteger(value.change)
+      return (
+        isNonEmptyString(value.npcId) &&
+        isSafeInteger(value.change) &&
+        (value.dimension === undefined ||
+          isRelationshipDimension(value.dimension))
+      )
     case 'personality-decision':
       return isPersonalityTrait(value.trait)
     case 'skill-experience':
@@ -221,24 +227,13 @@ function applyDialogueConsequence(
         consequence.itemId,
         consequence.change,
       )
-    case 'change-relationship': {
-      const nextValue = Math.max(
-        0,
-        (state.relationships[consequence.npcId] ?? 0) + consequence.change,
+    case 'change-relationship':
+      return changeRelationship(
+        state,
+        consequence.npcId,
+        consequence.change,
+        consequence.dimension,
       )
-      if (!Number.isSafeInteger(nextValue)) {
-        throw new Error(
-          `Relationship value exceeds the safe integer range: ${consequence.npcId}`,
-        )
-      }
-      return {
-        ...state,
-        relationships: {
-          ...state.relationships,
-          [consequence.npcId]: nextValue,
-        },
-      }
-    }
     case 'personality-decision':
       return applyPersonalityDecision(state, consequence.trait)
     case 'skill-experience':
