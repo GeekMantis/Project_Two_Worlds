@@ -9,8 +9,8 @@
   "renderorder": "right-down",
   "version": 1.1,
   "tiledversion": "1.10",
-  "nextlayerid": 2,
-  "nextobjectid": 1,
+  "nextlayerid": 3,
+  "nextobjectid": 4,
   "tilesets": [
     {
       "columns": 8,
@@ -87,6 +87,51 @@
         2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6, 1, 1, 1, 1, 1, 4, 4, 3, 3, 3, 3, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 1, 1, 2,
         2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 3, 3, 3, 3, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 1, 1, 2,
         2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Locations",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "Home",
+          "type": "home",
+          "x": 48,
+          "y": 32,
+          "width": 64,
+          "height": 48,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 2,
+          "name": "Workplace",
+          "type": "workplace",
+          "x": 416,
+          "y": 32,
+          "width": 80,
+          "height": 64,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 3,
+          "name": "Shop",
+          "type": "shop",
+          "x": 64,
+          "y": 288,
+          "width": 64,
+          "height": 48,
+          "rotation": 0,
+          "visible": true
+        }
       ]
     }
   ]
