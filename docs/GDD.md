@@ -130,7 +130,7 @@ Traits change gradually. Decisions add trait points, a recent decision modifier 
 
 ### Skill progression
 
-Skills range from 0 to 5 in the demo and may expand later. Experience comes from practice, success, and use in relevant situations.
+Skills range from 0 to 5 in the demo and may expand later. Each level requires 100 skill experience; excess experience carries over, and skills stop gaining levels at 5. Experience comes from practice, success, and use in relevant situations.
 
 | Real-World skill | Fantasy echo | Shared principle |
 |---|---:|---|
