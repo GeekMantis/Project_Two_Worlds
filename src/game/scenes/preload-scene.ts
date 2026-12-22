@@ -8,10 +8,10 @@ export class PreloadScene extends Phaser.Scene {
 
   preload(): void {
     this.registry.set('preloadComplete', false)
-    this.load.image('test-tiles', 'assets/test-tiles.svg')
+    this.load.image('neighborhood-tiles', 'assets/neighborhood-tiles.svg')
     this.load.tilemapTiledJSON(
-      'test-neighborhood',
-      'assets/test-neighborhood.json',
+      'real-world-neighborhood',
+      'assets/real-world-neighborhood.json',
     )
   }
 

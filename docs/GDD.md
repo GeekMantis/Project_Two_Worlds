@@ -45,6 +45,8 @@ The Real World is grounded, warm, and sometimes funny. It resembles a contempora
 
 The Real World is not a static hub. Jobs, shops, NPC schedules, news, rent deadlines, relationship clocks, and world events advance while the player is in Asterra.
 
+The demo includes one Old Town neighborhood map with connected streets, sidewalks, park paths, and a river bridge. Its Tiled JSON and pixel-art tileset are separate from scene logic.
+
 ### Asterra
 
 Asterra is a 16-bit dark-fantasy realm with epic stakes. The tone is high contrast with the Real World: lantern-lit cities, hostile frontiers, ancient technology, and kingdoms shaped by magic.
