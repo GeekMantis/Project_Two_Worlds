@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  applyPersonalityDecision,
   createDefaultPersonalityState,
   isPersonalityState,
   isPersonalityTrait,
 } from './personality'
+import { applyCharacterCreation, createDefaultWorldState } from './world-state'
 
 describe('personality state', () => {
   it('initializes each core trait at zero points', () => {
@@ -31,5 +33,41 @@ describe('personality state', () => {
       }),
     ).toBe(false)
     expect(isPersonalityState({ direct: 1 })).toBe(false)
+  })
+
+  it('records decision points and keeps the current focus on a tie', () => {
+    const initial = applyCharacterCreation(
+      createDefaultWorldState(),
+      'student',
+      'direct',
+      { coding: 1 },
+    )
+    const firstDecision = applyPersonalityDecision(initial, 'diplomatic')
+
+    expect(firstDecision.player.personality.diplomatic).toBe(1)
+    expect(firstDecision.player.personalityFocus).toBe('direct')
+    expect(firstDecision.player.recentPersonalityDecision).toBe('diplomatic')
+    expect(initial.player.personality.diplomatic).toBe(0)
+
+    const secondDecision = applyPersonalityDecision(firstDecision, 'diplomatic')
+    expect(secondDecision.player.personality.diplomatic).toBe(2)
+    expect(secondDecision.player.personalityFocus).toBe('diplomatic')
+  })
+
+  it('rejects unknown traits and overflowing point totals', () => {
+    const state = applyCharacterCreation(
+      createDefaultWorldState(),
+      'student',
+      'direct',
+      { coding: 1 },
+    )
+    state.player.personality.analytical = Number.MAX_SAFE_INTEGER
+
+    expect(() => applyPersonalityDecision(state, 'curious')).toThrow(
+      'Unknown personality trait: curious',
+    )
+    expect(() => applyPersonalityDecision(state, 'analytical')).toThrow(
+      'Personality points exceed the safe integer range: analytical',
+    )
   })
 })

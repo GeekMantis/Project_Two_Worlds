@@ -23,6 +23,8 @@ describe('WorldState', () => {
       pragmatic: 0,
       reckless: 0,
     })
+    expect(state.player.personalityFocus).toBeNull()
+    expect(state.player.recentPersonalityDecision).toBeNull()
   })
 
   it('sets world flags without mutating the original state', () => {
@@ -79,6 +81,8 @@ describe('WorldState', () => {
     expect(changed.player.skills).toEqual({ repair: 2, fitness: 1 })
     expect(changed.player.skillExperience).toEqual({ repair: 0, fitness: 0 })
     expect(changed.player.personality.analytical).toBe(1)
+    expect(changed.player.personalityFocus).toBe('analytical')
+    expect(changed.player.recentPersonalityDecision).toBeNull()
   })
 
   it('preserves existing player progress when applying character choices', () => {
@@ -98,5 +102,6 @@ describe('WorldState', () => {
     })
     expect(changed.player.personality.pragmatic).toBe(2)
     expect(changed.player.personality.direct).toBe(1)
+    expect(changed.player.personalityFocus).toBe('direct')
   })
 })
