@@ -101,6 +101,16 @@ function isEconomyLedgerEntry(value: unknown): value is EconomyLedgerEntry {
       value.amount >= 0
     )
   }
+  if (value.type === 'purchase' || value.type === 'sale') {
+    return (
+      isNonEmptyString(value.shopId) &&
+      isNonEmptyString(value.itemId) &&
+      typeof value.quantity === 'number' &&
+      Number.isSafeInteger(value.quantity) &&
+      value.quantity > 0 &&
+      (value.type === 'purchase' ? value.amount < 0 : value.amount > 0)
+    )
+  }
   return (
     value.type === 'rent' &&
     typeof value.dueDay === 'number' &&

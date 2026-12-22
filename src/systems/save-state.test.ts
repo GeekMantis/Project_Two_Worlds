@@ -141,6 +141,23 @@ describe('save state', () => {
     )
   })
 
+  it('rejects malformed shop transaction entries in a save', () => {
+    const state = createDefaultWorldState()
+    state.economy.ledger.push({
+      id: 'invalid-purchase',
+      type: 'purchase',
+      day: 1,
+      shopId: 'old-town-general',
+      itemId: 'repair-kit',
+      quantity: 1,
+      amount: 120,
+    })
+
+    expect(() => deserializeWorldState(serializeWorldState(state))).toThrow(
+      'Invalid saved WorldState',
+    )
+  })
+
   it('rejects invalid saved inventory quantities', () => {
     const state = createDefaultWorldState()
     state.inventory['repair-kit'] = -1
