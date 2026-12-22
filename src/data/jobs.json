@@ -1,0 +1,23 @@
+[
+  {
+    "id": "cafe-assistant",
+    "name": "Cafe Assistant",
+    "weeklyShifts": [
+      {
+        "id": "tuesday-afternoon",
+        "day": "tuesday",
+        "period": "afternoon"
+      },
+      {
+        "id": "thursday-evening",
+        "day": "thursday",
+        "period": "evening"
+      },
+      {
+        "id": "saturday-morning",
+        "day": "saturday",
+        "period": "morning"
+      }
+    ]
+  }
+]

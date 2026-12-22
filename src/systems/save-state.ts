@@ -1,3 +1,7 @@
+import type {
+  WorkShiftResponse,
+  WorkShiftResponseValue,
+} from '../types/content.ts'
 import {
   createDefaultPersonalityState,
   isPersonalityState,
@@ -16,6 +20,28 @@ export const SAVE_KEY = 'project-two-worlds-save'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
+function isWorkShiftResponseValue(
+  value: unknown,
+): value is WorkShiftResponseValue {
+  return value === 'accepted' || value === 'declined'
+}
+
+function isWorkShiftResponse(value: unknown): value is WorkShiftResponse {
+  return (
+    isRecord(value) &&
+    typeof value.week === 'number' &&
+    Number.isSafeInteger(value.week) &&
+    value.week > 0 &&
+    isNonEmptyString(value.jobId) &&
+    isNonEmptyString(value.shiftId) &&
+    isWorkShiftResponseValue(value.response)
+  )
 }
 
 export function serializeWorldState(state: WorldState): string {
@@ -43,6 +69,15 @@ export function deserializeWorldState(serialized: string): WorldState {
     !('relationships' in value) ||
     !('clues' in value) ||
     !('flags' in value)
+  ) {
+    throw new Error('Invalid saved WorldState')
+  }
+
+  const workShiftResponses =
+    'workShiftResponses' in value ? value.workShiftResponses : []
+  if (
+    !Array.isArray(workShiftResponses) ||
+    !workShiftResponses.every(isWorkShiftResponse)
   ) {
     throw new Error('Invalid saved WorldState')
   }
@@ -94,6 +129,7 @@ export function deserializeWorldState(serialized: string): WorldState {
 
   return {
     ...value,
+    workShiftResponses,
     player: {
       ...value.player,
       skillExperience,

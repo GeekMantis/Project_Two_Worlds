@@ -169,7 +169,7 @@ Dialogue content is stored as JSON. Each conversation names a start node; nodes 
 
 ### Jobs and economy
 
-The player receives a weekly schedule and may accept or decline shifts. A minimum rent reserve is required at each rent deadline. Wages, expenses, equipment, and relationship gifts are recorded in a transparent ledger.
+Job definitions and recurring shifts are stored in JSON. The player receives a weekly schedule derived from Real-World days and may accept or decline each shift; responses persist with the shared world state. A minimum rent reserve is required at each rent deadline. Wages, expenses, equipment, and relationship gifts are recorded in a transparent ledger.
 
 ### Crafting
 
