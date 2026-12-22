@@ -99,5 +99,427 @@
         "choices": []
       }
     ]
+  },
+  {
+    "id": "mara-relationship-arc",
+    "startNodeId": "absence",
+    "nodes": [
+      {
+        "id": "absence",
+        "speaker": "Mara",
+        "text": "I had to cover when you missed the setup shift. I wish you'd told me.",
+        "choices": [
+          {
+            "id": "own-absence",
+            "text": "I should have told you. I'm sorry.",
+            "nextNodeId": "repair",
+            "requirements": [
+              {
+                "type": "flag",
+                "flagId": "mara_arc_resolved",
+                "value": false
+              }
+            ],
+            "consequences": [
+              {
+                "type": "set-flag",
+                "flagId": "mara_absence_acknowledged",
+                "value": true
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "mara",
+                "dimension": "trust",
+                "change": 1
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "mara",
+                "dimension": "conflict",
+                "change": 1
+              }
+            ]
+          },
+          {
+            "id": "dismiss-absence",
+            "text": "It was only one shift.",
+            "nextNodeId": "distance",
+            "requirements": [
+              {
+                "type": "flag",
+                "flagId": "mara_arc_resolved",
+                "value": false
+              }
+            ],
+            "consequences": [
+              {
+                "type": "change-relationship",
+                "npcId": "mara",
+                "dimension": "trust",
+                "change": -1
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "mara",
+                "dimension": "conflict",
+                "change": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "repair",
+        "speaker": "Mara",
+        "text": "Thank you for being honest. What would make this right?",
+        "choices": [
+          {
+            "id": "make-a-plan",
+            "text": "I'll cover the next setup shift.",
+            "nextNodeId": "promise",
+            "requirements": [
+              {
+                "type": "relationship",
+                "npcId": "mara",
+                "dimension": "trust",
+                "minimumValue": 1
+              },
+              {
+                "type": "relationship",
+                "npcId": "mara",
+                "dimension": "conflict",
+                "minimumValue": 1
+              }
+            ],
+            "consequences": [
+              {
+                "type": "set-flag",
+                "flagId": "mara_setup_promise",
+                "value": true
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "mara",
+                "dimension": "affection",
+                "change": 1
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "mara",
+                "dimension": "conflict",
+                "change": -1
+              }
+            ]
+          },
+          {
+            "id": "avoid-accountability",
+            "text": "You need to get over it.",
+            "nextNodeId": "distance",
+            "consequences": [
+              {
+                "type": "change-relationship",
+                "npcId": "mara",
+                "dimension": "trust",
+                "change": -1
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "mara",
+                "dimension": "conflict",
+                "change": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "distance",
+        "speaker": "Mara",
+        "text": "I needed to know I could count on you.",
+        "choices": [
+          {
+            "id": "listen",
+            "text": "Tell me why it mattered. I'll listen.",
+            "nextNodeId": "repair",
+            "requirements": [
+              {
+                "type": "relationship",
+                "npcId": "mara",
+                "dimension": "conflict",
+                "minimumValue": 1
+              }
+            ],
+            "consequences": [
+              {
+                "type": "change-relationship",
+                "npcId": "mara",
+                "dimension": "trust",
+                "change": 1
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "mara",
+                "dimension": "affection",
+                "change": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "promise",
+        "speaker": "Mara",
+        "text": "I'll see you at setup. Showing up will matter more than another apology.",
+        "choices": [
+          {
+            "id": "keep-promise",
+            "text": "I made it. Let's get started.",
+            "nextNodeId": "resolved",
+            "requirements": [
+              {
+                "type": "flag",
+                "flagId": "mara_setup_promise",
+                "value": true
+              },
+              {
+                "type": "day",
+                "minimumDay": 2
+              }
+            ],
+            "consequences": [
+              {
+                "type": "set-flag",
+                "flagId": "mara_arc_resolved",
+                "value": true
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "mara",
+                "dimension": "trust",
+                "change": 1
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "mara",
+                "dimension": "conflict",
+                "change": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "resolved",
+        "speaker": "Mara",
+        "text": "Thanks for following through. Let's get back to work.",
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "professor-relationship-arc",
+    "startNodeId": "discovery",
+    "nodes": [
+      {
+        "id": "discovery",
+        "speaker": "Professor",
+        "text": "These readings don't fit any model I've taught. What do you think we should do?",
+        "choices": [
+          {
+            "id": "share-evidence",
+            "text": "Show the complete record, even the parts I can't explain.",
+            "nextNodeId": "review",
+            "requirements": [
+              {
+                "type": "flag",
+                "flagId": "professor_arc_resolved",
+                "value": false
+              }
+            ],
+            "consequences": [
+              {
+                "type": "set-flag",
+                "flagId": "professor_secret_shared",
+                "value": true
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "professor",
+                "dimension": "trust",
+                "change": 1
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "professor",
+                "dimension": "affection",
+                "change": 1
+              }
+            ]
+          },
+          {
+            "id": "withhold-evidence",
+            "text": "Keep the unexplained pages to myself.",
+            "nextNodeId": "distance",
+            "requirements": [
+              {
+                "type": "flag",
+                "flagId": "professor_arc_resolved",
+                "value": false
+              }
+            ],
+            "consequences": [
+              {
+                "type": "set-flag",
+                "flagId": "professor_evidence_withheld",
+                "value": true
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "professor",
+                "dimension": "trust",
+                "change": -1
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "professor",
+                "dimension": "conflict",
+                "change": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "review",
+        "speaker": "Professor",
+        "text": "Thank you for trusting me with the whole record. We'll examine it together.",
+        "choices": [
+          {
+            "id": "ask-for-guidance",
+            "text": "Help me understand what the evidence means.",
+            "nextNodeId": "resolution",
+            "requirements": [
+              {
+                "type": "relationship",
+                "npcId": "professor",
+                "dimension": "trust",
+                "minimumValue": 1
+              }
+            ],
+            "consequences": [
+              {
+                "type": "set-flag",
+                "flagId": "professor_guidance_received",
+                "value": true
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "professor",
+                "dimension": "affection",
+                "change": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "distance",
+        "speaker": "Professor",
+        "text": "I can't help if you decide what I should be allowed to know.",
+        "choices": [
+          {
+            "id": "apologize-and-share",
+            "text": "I was afraid you wouldn't believe me. Here is everything.",
+            "nextNodeId": "resolution",
+            "requirements": [
+              {
+                "type": "flag",
+                "flagId": "professor_evidence_withheld",
+                "value": true
+              },
+              {
+                "type": "relationship",
+                "npcId": "professor",
+                "dimension": "conflict",
+                "minimumValue": 1
+              },
+              {
+                "type": "day",
+                "minimumDay": 2
+              }
+            ],
+            "consequences": [
+              {
+                "type": "set-flag",
+                "flagId": "professor_secret_shared",
+                "value": true
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "professor",
+                "dimension": "trust",
+                "change": 1
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "professor",
+                "dimension": "affection",
+                "change": 1
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "professor",
+                "dimension": "conflict",
+                "change": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "resolution",
+        "speaker": "Professor",
+        "text": "We can face the uncertainty together. I appreciate your honesty.",
+        "choices": [
+          {
+            "id": "own-the-result",
+            "text": "Let's document what we know and what we don't.",
+            "nextNodeId": "resolved",
+            "requirements": [
+              {
+                "type": "flag",
+                "flagId": "professor_secret_shared",
+                "value": true
+              }
+            ],
+            "consequences": [
+              {
+                "type": "set-flag",
+                "flagId": "professor_arc_resolved",
+                "value": true
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "professor",
+                "dimension": "trust",
+                "change": 1
+              },
+              {
+                "type": "change-relationship",
+                "npcId": "professor",
+                "dimension": "conflict",
+                "change": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "resolved",
+        "speaker": "Professor",
+        "text": "Good. We'll take the next step together.",
+        "choices": []
+      }
+    ]
   }
 ]

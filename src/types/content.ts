@@ -171,6 +171,13 @@ export type DialogueRequirement =
   | { type: 'flag'; flagId: string; value: boolean }
   | { type: 'skill'; skillId: string; minimumLevel: number }
   | { type: 'trait'; trait: PersonalityTrait; minimumPoints: number }
+  | {
+      type: 'relationship'
+      npcId: string
+      dimension: RelationshipDimension
+      minimumValue: number
+    }
+  | { type: 'day'; minimumDay: number }
 
 export type DialogueConsequence =
   | { type: 'set-flag'; flagId: string; value: boolean }

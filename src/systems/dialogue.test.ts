@@ -120,6 +120,96 @@ describe('dialogue content', () => {
     ).toEqual(['ask-hours', 'offer-help', 'review-shift'])
   })
 
+  it('filters choices against relationship metrics', () => {
+    const dialogue = dialogueContent.find(
+      (entry) => entry.id === 'mara-relationship-arc',
+    )
+    if (!dialogue || !isDialogue(dialogue)) {
+      throw new Error('Expected valid Mara relationship arc')
+    }
+
+    const state = createDefaultWorldState()
+    expect(
+      getAvailableDialogueChoices(dialogue, 'repair', state).map(
+        (choice) => choice.id,
+      ),
+    ).toEqual(['avoid-accountability'])
+
+    state.relationships.mara = { trust: 1, affection: 0, conflict: 1 }
+    expect(
+      getAvailableDialogueChoices(dialogue, 'repair', state).map(
+        (choice) => choice.id,
+      ),
+    ).toEqual(['make-a-plan', 'avoid-accountability'])
+  })
+
+  it('holds relationship resolution until the required day', () => {
+    const dialogue = dialogueContent.find(
+      (entry) => entry.id === 'mara-relationship-arc',
+    )
+    if (!dialogue || !isDialogue(dialogue)) {
+      throw new Error('Expected valid Mara relationship arc')
+    }
+
+    const state = createDefaultWorldState()
+    state.flags.mara_setup_promise = true
+    expect(
+      getAvailableDialogueChoices(dialogue, 'promise', state).map(
+        (choice) => choice.id,
+      ),
+    ).toEqual([])
+
+    state.realWorldTime.day = 2
+    expect(
+      getAvailableDialogueChoices(dialogue, 'promise', state).map(
+        (choice) => choice.id,
+      ),
+    ).toEqual(['keep-promise'])
+  })
+
+  it('starts both authored relationship arcs with saved consequences', () => {
+    const maraArc = dialogueContent.find(
+      (entry) => entry.id === 'mara-relationship-arc',
+    )
+    const professorArc = dialogueContent.find(
+      (entry) => entry.id === 'professor-relationship-arc',
+    )
+    if (
+      !maraArc ||
+      !isDialogue(maraArc) ||
+      !professorArc ||
+      !isDialogue(professorArc)
+    ) {
+      throw new Error('Expected both relationship arc fixtures')
+    }
+
+    const maraResult = selectDialogueChoice(
+      maraArc,
+      'absence',
+      'own-absence',
+      createDefaultWorldState(),
+    )
+    expect(maraResult.nextNodeId).toBe('repair')
+    expect(maraResult.state.relationships.mara).toEqual({
+      trust: 1,
+      affection: 0,
+      conflict: 1,
+    })
+
+    const professorResult = selectDialogueChoice(
+      professorArc,
+      'discovery',
+      'share-evidence',
+      createDefaultWorldState(),
+    )
+    expect(professorResult.nextNodeId).toBe('review')
+    expect(professorResult.state.relationships.professor).toEqual({
+      trust: 1,
+      affection: 1,
+      conflict: 0,
+    })
+  })
+
   it('applies choice consequences and returns the next node', () => {
     const dialogue = dialogueContent[0]
     if (!dialogue || !isDialogue(dialogue)) {
