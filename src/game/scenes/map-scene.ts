@@ -6,7 +6,7 @@ import { formatHudText } from '../hud.ts'
 import { isInteractionInRange } from '../interaction.ts'
 import { calculateMovementVelocity } from '../player-movement.ts'
 import { loadGameSettings } from '../settings.ts'
-import { TEST_MAP_CONFIG } from './map-config.ts'
+import { REAL_WORLD_MAP_CONFIG } from './map-config.ts'
 import { SceneKeys } from './scene-keys.ts'
 
 export class MapScene extends Phaser.Scene {
@@ -17,37 +17,40 @@ export class MapScene extends Phaser.Scene {
     Phaser.Input.Keyboard.Key
   >
   private interactionKey?: Phaser.Input.Keyboard.Key
-  private readonly signpostPosition = { x: 48, y: 48 }
+  private readonly signpostPosition = { x: 376, y: 224 }
 
   constructor() {
     super(SceneKeys.Map)
   }
 
   create(): void {
-    const map = this.make.tilemap({ key: TEST_MAP_CONFIG.key })
+    const map = this.make.tilemap({ key: REAL_WORLD_MAP_CONFIG.key })
     const tileset = map.addTilesetImage(
-      TEST_MAP_CONFIG.tilesetName,
-      TEST_MAP_CONFIG.tilesetKey,
+      REAL_WORLD_MAP_CONFIG.tilesetName,
+      REAL_WORLD_MAP_CONFIG.tilesetKey,
     )
 
     if (!tileset) {
-      throw new Error('Failed to create test neighborhood tileset')
+      throw new Error('Failed to create neighborhood tileset')
     }
 
     const groundLayer = map.createLayer(
-      TEST_MAP_CONFIG.layerName,
+      REAL_WORLD_MAP_CONFIG.layerName,
       tileset,
       0,
       0,
     )
-    groundLayer?.setCollision([2])
+    groundLayer?.setCollision([...REAL_WORLD_MAP_CONFIG.collisionGids])
     this.cameras.main.setBounds(0, 0, map.widthInPixels, map.heightInPixels)
-    this.cameras.main.centerOn(
-      TEST_MAP_CONFIG.camera.width / 2,
-      TEST_MAP_CONFIG.camera.height / 2,
-    )
+    this.cameras.main.centerOn(map.widthInPixels / 2, map.heightInPixels / 2)
 
-    this.player = this.add.rectangle(160, 96, 12, 16, 0xf8fafc)
+    this.player = this.add.rectangle(
+      REAL_WORLD_MAP_CONFIG.playerStart.x,
+      REAL_WORLD_MAP_CONFIG.playerStart.y,
+      12,
+      16,
+      0xf8fafc,
+    )
     this.physics.add.existing(this.player)
     const body = this.player.body as Phaser.Physics.Arcade.Body
     body.setCollideWorldBounds(true)
@@ -62,7 +65,7 @@ export class MapScene extends Phaser.Scene {
     })
 
     this.add
-      .text(48, 32, 'SIGNPOST', {
+      .text(376, 208, 'OLD TOWN', {
         color: '#f8fafc',
         fontFamily: 'monospace',
         fontSize: '8px',
