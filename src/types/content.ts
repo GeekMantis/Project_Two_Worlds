@@ -109,6 +109,19 @@ export interface CraftingRecipe {
   output: CraftingIngredient
 }
 
+export interface ShopInventoryEntry {
+  itemId: string
+  stock: number
+  buyPrice: number
+  sellPrice: number
+}
+
+export interface ShopDefinition {
+  id: string
+  name: string
+  inventory: ShopInventoryEntry[]
+}
+
 export interface SkillTranslation {
   realWorldSkill: RealWorldSkill
   fantasyAbility: string

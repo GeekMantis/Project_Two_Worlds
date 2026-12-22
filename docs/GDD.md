@@ -175,6 +175,10 @@ Job definitions and recurring shifts are stored in JSON. The player receives a w
 
 Inventory quantities are stored in the shared WorldState and item definitions are loaded from JSON. Items can be added or removed by game systems, with unknown items and insufficient quantities reported explicitly.
 
+### Shops
+
+Shop items, initial stock, and buy/sell prices are defined in JSON. Stock changes are saved in WorldState so future transactions can persist against the original listings.
+
 ### Crafting
 
 Crafting uses JSON recipes, components, tools, and skill checks. The demo recipe combines scrap electronics and copper wire with a repair kit and Repair skill to create an Anti-ECHO Diagnostic Tool. Recipes discovered in Asterra appear as Real-World approximations and vice versa.

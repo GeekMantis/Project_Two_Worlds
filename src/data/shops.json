@@ -1,0 +1,32 @@
+[
+  {
+    "id": "old-town-general",
+    "name": "Old Town General Store",
+    "inventory": [
+      {
+        "itemId": "repair-kit",
+        "stock": 2,
+        "buyPrice": 120,
+        "sellPrice": 60
+      },
+      {
+        "itemId": "copper-wire",
+        "stock": 5,
+        "buyPrice": 10,
+        "sellPrice": 5
+      },
+      {
+        "itemId": "scrap-electronics",
+        "stock": 4,
+        "buyPrice": 20,
+        "sellPrice": 10
+      },
+      {
+        "itemId": "diagnostic-tool",
+        "stock": 1,
+        "buyPrice": 250,
+        "sellPrice": 125
+      }
+    ]
+  }
+]
