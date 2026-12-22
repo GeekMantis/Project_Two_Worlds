@@ -6,7 +6,7 @@ import {
   saveWorldState,
   serializeWorldState,
 } from './save-state'
-import { createDefaultWorldState } from './world-state'
+import { applyCharacterCreation, createDefaultWorldState } from './world-state'
 
 function createMemoryStorage(initial: Record<string, string> = {}) {
   const values = new Map(Object.entries(initial))
@@ -36,13 +36,31 @@ describe('save state', () => {
   })
 
   it('adds empty skill experience when loading a save from before progression', () => {
-    const state = createDefaultWorldState()
+    const state = applyCharacterCreation(
+      createDefaultWorldState(),
+      'student',
+      'analytical',
+      { coding: 1 },
+    )
     const legacyPlayer = { skills: state.player.skills }
     const legacyState = { ...state, player: legacyPlayer }
 
     expect(
       deserializeWorldState(JSON.stringify(legacyState)).player.skillExperience,
     ).toEqual({})
+    expect(
+      deserializeWorldState(JSON.stringify(legacyState)).player.personality
+        .analytical,
+    ).toBe(1)
+  })
+
+  it('rejects invalid saved personality points', () => {
+    const state = createDefaultWorldState()
+    state.player.personality.direct = -1
+
+    expect(() => deserializeWorldState(serializeWorldState(state))).toThrow(
+      'Invalid saved WorldState',
+    )
   })
 
   it('rejects invalid saved state', () => {

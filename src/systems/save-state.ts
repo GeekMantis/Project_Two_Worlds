@@ -1,3 +1,9 @@
+import {
+  createDefaultPersonalityState,
+  isPersonalityState,
+  isPersonalityTrait,
+  type PersonalityState,
+} from './personality.ts'
 import type { WorldState } from './world-state.ts'
 
 export interface StorageLike {
@@ -25,6 +31,10 @@ export function deserializeWorldState(serialized: string): WorldState {
     (value.currentWorld !== 'real-world' && value.currentWorld !== 'asterra') ||
     !('realWorldTime' in value) ||
     !isRecord(value.realWorldTime) ||
+    !('character' in value) ||
+    (value.character !== null &&
+      (!isRecord(value.character) ||
+        !isPersonalityTrait(value.character.startingTrait))) ||
     !('player' in value) ||
     !isRecord(value.player) ||
     !('skills' in value.player) ||
@@ -44,11 +54,28 @@ export function deserializeWorldState(serialized: string): WorldState {
     throw new Error('Invalid saved WorldState')
   }
 
+  let personality: PersonalityState
+  if ('personality' in value.player) {
+    if (!isPersonalityState(value.player.personality)) {
+      throw new Error('Invalid saved WorldState')
+    }
+    personality = value.player.personality
+  } else {
+    personality = createDefaultPersonalityState()
+    if (
+      isRecord(value.character) &&
+      isPersonalityTrait(value.character.startingTrait)
+    ) {
+      personality[value.character.startingTrait] = 1
+    }
+  }
+
   return {
     ...value,
     player: {
       ...value.player,
       skillExperience,
+      personality,
     },
   } as WorldState
 }

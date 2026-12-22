@@ -1,4 +1,9 @@
 import type { RealWorldSkill } from '../types/content.ts'
+import {
+  createDefaultPersonalityState,
+  type PersonalityState,
+  type PersonalityTrait,
+} from './personality.ts'
 
 export type WorldId = 'real-world' | 'asterra'
 
@@ -6,7 +11,7 @@ export interface WorldState {
   currentWorld: WorldId
   character: {
     backgroundId: string
-    startingTrait: string
+    startingTrait: PersonalityTrait
   } | null
   realWorldTime: {
     day: number
@@ -15,6 +20,7 @@ export interface WorldState {
   player: {
     skills: Record<string, number>
     skillExperience: Record<string, number>
+    personality: PersonalityState
   }
   inventory: Record<string, number>
   relationships: Record<string, number>
@@ -49,6 +55,7 @@ export function createDefaultWorldState(): WorldState {
     player: {
       skills: {},
       skillExperience: {},
+      personality: createDefaultPersonalityState(),
     },
     inventory: {},
     relationships: {},
@@ -99,7 +106,7 @@ export function travelToWorld(
 export function applyCharacterCreation(
   state: WorldState,
   backgroundId: string,
-  startingTrait: string,
+  startingTrait: PersonalityTrait,
   startingSkills: Partial<Record<RealWorldSkill, number>> = {},
 ): WorldState {
   return {
@@ -119,6 +126,10 @@ export function applyCharacterCreation(
         ...Object.fromEntries(
           Object.keys(startingSkills).map((skillId) => [skillId, 0]),
         ),
+      },
+      personality: {
+        ...state.player.personality,
+        [startingTrait]: Math.max(state.player.personality[startingTrait], 1),
       },
     },
   }

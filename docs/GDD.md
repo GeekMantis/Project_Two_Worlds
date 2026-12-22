@@ -115,6 +115,8 @@ Each background changes opening quests and dialogue, not the character's ability
 
 The system uses visible core traits rather than a hidden morality score.
 
+Every trait is stored as nonnegative integer points. All traits begin at 0, and the selected starting trait begins at 1.
+
 | Trait | Gained through | Effects |
 |---|---|---|
 | Direct | Clear demands and confrontation | Faster intimidation and decisive outcomes |
