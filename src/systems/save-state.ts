@@ -1,9 +1,11 @@
 import type {
   EconomyLedgerEntry,
   EconomyState,
+  RelationshipState,
   WorkShiftResponse,
   WorkShiftResponseValue,
 } from '../types/content.ts'
+import { RELATIONSHIP_DIMENSIONS } from '../types/content.ts'
 import {
   createDefaultPersonalityState,
   isPersonalityState,
@@ -58,6 +60,45 @@ function isShopStock(
             quantity >= 0,
         ),
     )
+  )
+}
+
+function isRelationshipState(value: unknown): value is RelationshipState {
+  if (!isRecord(value)) return false
+  return RELATIONSHIP_DIMENSIONS.every(
+    (dimension) =>
+      typeof value[dimension] === 'number' &&
+      Number.isSafeInteger(value[dimension]) &&
+      value[dimension] >= 0,
+  )
+}
+
+function isRelationships(
+  value: unknown,
+): value is Record<string, RelationshipState | number> {
+  return (
+    isRecord(value) &&
+    Object.entries(value).every(
+      ([npcId, relationship]) =>
+        isNonEmptyString(npcId) &&
+        ((typeof relationship === 'number' &&
+          Number.isSafeInteger(relationship) &&
+          relationship >= 0) ||
+          isRelationshipState(relationship)),
+    )
+  )
+}
+
+function normalizeRelationships(
+  relationships: Record<string, RelationshipState | number>,
+): Record<string, RelationshipState> {
+  return Object.fromEntries(
+    Object.entries(relationships).map(([npcId, relationship]) => [
+      npcId,
+      typeof relationship === 'number'
+        ? { trust: relationship, affection: 0, conflict: 0 }
+        : relationship,
+    ]),
   )
 }
 
@@ -154,7 +195,7 @@ export function deserializeWorldState(serialized: string): WorldState {
     !isRecord(value.player.skills) ||
     !isInventory(value.inventory) ||
     ('shopStock' in value && !isShopStock(value.shopStock)) ||
-    !('relationships' in value) ||
+    !isRelationships(value.relationships) ||
     !('clues' in value) ||
     !('flags' in value)
   ) {
@@ -180,6 +221,8 @@ export function deserializeWorldState(serialized: string): WorldState {
   if (!isShopStock(shopStock)) {
     throw new Error('Invalid saved WorldState')
   }
+
+  const relationships = normalizeRelationships(value.relationships)
 
   const skillExperience =
     'skillExperience' in value.player ? value.player.skillExperience : {}
@@ -230,6 +273,7 @@ export function deserializeWorldState(serialized: string): WorldState {
     ...value,
     economy,
     shopStock,
+    relationships,
     workShiftResponses,
     player: {
       ...value.player,

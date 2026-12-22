@@ -1,6 +1,8 @@
 import type {
   EconomyState,
   RealWorldSkill,
+  RelationshipDimension,
+  RelationshipState,
   WorkShiftResponse,
 } from '../types/content.ts'
 import {
@@ -8,6 +10,7 @@ import {
   type PersonalityState,
   type PersonalityTrait,
 } from './personality.ts'
+import { changeRelationship } from './relationships.ts'
 
 export type WorldId = 'real-world' | 'asterra'
 
@@ -29,7 +32,7 @@ export interface WorldState {
     recentPersonalityDecision: PersonalityTrait | null
   }
   inventory: Record<string, number>
-  relationships: Record<string, number>
+  relationships: Record<string, RelationshipState>
   shopStock: Record<string, Record<string, number>>
   economy: EconomyState
   workShiftResponses: WorkShiftResponse[]
@@ -50,6 +53,7 @@ export interface CrossWorldEffect {
   relationship?: {
     npcId: string
     change: number
+    dimension?: RelationshipDimension
   }
 }
 
@@ -185,17 +189,12 @@ export function applyCrossWorldEffect(
   }
 
   if (effect.relationship) {
-    changed = {
-      ...changed,
-      relationships: {
-        ...changed.relationships,
-        [effect.relationship.npcId]: Math.max(
-          0,
-          (changed.relationships[effect.relationship.npcId] ?? 0) +
-            effect.relationship.change,
-        ),
-      },
-    }
+    changed = changeRelationship(
+      changed,
+      effect.relationship.npcId,
+      effect.relationship.change,
+      effect.relationship.dimension,
+    )
   }
 
   return changed

@@ -54,11 +54,13 @@ describe('save state', () => {
       amount: 75,
     })
     state.shopStock['old-town-general'] = { 'repair-kit': 1 }
+    state.relationships.mara = { trust: 4, affection: 2, conflict: 1 }
 
     const restored = deserializeWorldState(serializeWorldState(state))
     expect(restored.workShiftResponses).toEqual(state.workShiftResponses)
     expect(restored.economy).toEqual(state.economy)
     expect(restored.shopStock).toEqual(state.shopStock)
+    expect(restored.relationships).toEqual(state.relationships)
 
     const legacyState = JSON.parse(serializeWorldState(state)) as Record<
       string,
@@ -67,12 +69,16 @@ describe('save state', () => {
     delete legacyState.workShiftResponses
     delete legacyState.economy
     delete legacyState.shopStock
+    legacyState.relationships = { mara: 4 }
     const restoredLegacyState = deserializeWorldState(
       JSON.stringify(legacyState),
     )
     expect(restoredLegacyState.workShiftResponses).toEqual([])
     expect(restoredLegacyState.economy).toEqual({ balance: 0, ledger: [] })
     expect(restoredLegacyState.shopStock).toEqual({})
+    expect(restoredLegacyState.relationships).toEqual({
+      mara: { trust: 4, affection: 0, conflict: 0 },
+    })
   })
 
   it('persists personality decisions and established focus', () => {
@@ -161,6 +167,15 @@ describe('save state', () => {
   it('rejects invalid saved inventory quantities', () => {
     const state = createDefaultWorldState()
     state.inventory['repair-kit'] = -1
+
+    expect(() => deserializeWorldState(serializeWorldState(state))).toThrow(
+      'Invalid saved WorldState',
+    )
+  })
+
+  it('rejects invalid saved relationship metrics', () => {
+    const state = createDefaultWorldState()
+    state.relationships.mara = { trust: -1, affection: 0, conflict: 0 }
 
     expect(() => deserializeWorldState(serializeWorldState(state))).toThrow(
       'Invalid saved WorldState',

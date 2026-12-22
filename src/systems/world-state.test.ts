@@ -80,7 +80,11 @@ describe('WorldState', () => {
     expect(changed.currentWorld).toBe('asterra')
     expect(changed.flags.camera_repaired).toBe(true)
     expect(changed.inventory.processor).toBe(1)
-    expect(changed.relationships.neighbor).toBe(2)
+    expect(changed.relationships.neighbor).toEqual({
+      trust: 2,
+      affection: 0,
+      conflict: 0,
+    })
   })
 
   it('stores character creation choices', () => {
