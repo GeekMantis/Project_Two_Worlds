@@ -7,7 +7,11 @@ import type {
 } from '../types/content.ts'
 import { loadJsonContent } from './content-loader.ts'
 import { applyPersonalityDecision, isPersonalityTrait } from './personality.ts'
-import { changeRelationship, isRelationshipDimension } from './relationships.ts'
+import {
+  changeRelationship,
+  getRelationshipState,
+  isRelationshipDimension,
+} from './relationships.ts'
 import { addSkillExperience } from './stats.ts'
 import {
   changeWorldStateInventory,
@@ -50,6 +54,14 @@ function isDialogueRequirement(value: unknown): value is DialogueRequirement {
         isPersonalityTrait(value.trait) &&
         isNonnegativeSafeInteger(value.minimumPoints)
       )
+    case 'relationship':
+      return (
+        isNonEmptyString(value.npcId) &&
+        isRelationshipDimension(value.dimension) &&
+        isNonnegativeSafeInteger(value.minimumValue)
+      )
+    case 'day':
+      return isNonnegativeSafeInteger(value.minimumDay) && value.minimumDay > 0
     default:
       return false
   }
@@ -195,6 +207,13 @@ function meetsRequirement(
       return (
         state.player.personality[requirement.trait] >= requirement.minimumPoints
       )
+    case 'relationship':
+      return (
+        getRelationshipState(state, requirement.npcId)[requirement.dimension] >=
+        requirement.minimumValue
+      )
+    case 'day':
+      return state.realWorldTime.day >= requirement.minimumDay
   }
 }
 
