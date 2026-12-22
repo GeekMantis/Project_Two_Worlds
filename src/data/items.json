@@ -22,5 +22,11 @@
     "name": "Repair Kit",
     "description": "A compact set of tools for routine repairs.",
     "category": "tool"
+  },
+  {
+    "id": "diagnostic-tool",
+    "name": "Anti-ECHO Diagnostic Tool",
+    "description": "A handheld tool for detecting ECHO interference.",
+    "category": "tool"
   }
 ]

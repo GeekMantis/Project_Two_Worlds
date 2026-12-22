@@ -91,6 +91,24 @@ export interface ItemDefinition {
   category: ItemCategory
 }
 
+export interface CraftingIngredient {
+  itemId: string
+  quantity: number
+}
+
+export interface CraftingRecipe {
+  id: string
+  name: string
+  description: string
+  ingredients: CraftingIngredient[]
+  toolItemId?: string
+  skillRequirement?: {
+    skillId: string
+    minimumLevel: number
+  }
+  output: CraftingIngredient
+}
+
 export interface SkillTranslation {
   realWorldSkill: RealWorldSkill
   fantasyAbility: string

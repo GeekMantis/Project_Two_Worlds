@@ -177,7 +177,7 @@ Inventory quantities are stored in the shared WorldState and item definitions ar
 
 ### Crafting
 
-Crafting uses recipes, components, tools, and skill checks. Recipes discovered in Asterra appear as Real-World approximations and vice versa.
+Crafting uses JSON recipes, components, tools, and skill checks. The demo recipe combines scrap electronics and copper wire with a repair kit and Repair skill to create an Anti-ECHO Diagnostic Tool. Recipes discovered in Asterra appear as Real-World approximations and vice versa.
 
 | Category | Example |
 |---|---|
