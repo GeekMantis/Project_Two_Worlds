@@ -136,4 +136,13 @@ describe('save state', () => {
       'Invalid saved WorldState',
     )
   })
+
+  it('rejects invalid saved inventory quantities', () => {
+    const state = createDefaultWorldState()
+    state.inventory['repair-kit'] = -1
+
+    expect(() => deserializeWorldState(serializeWorldState(state))).toThrow(
+      'Invalid saved WorldState',
+    )
+  })
 })

@@ -75,6 +75,22 @@ export interface EconomyState {
   ledger: EconomyLedgerEntry[]
 }
 
+export const ITEM_CATEGORIES = [
+  'material',
+  'tool',
+  'consumable',
+  'quest',
+] as const
+
+export type ItemCategory = (typeof ITEM_CATEGORIES)[number]
+
+export interface ItemDefinition {
+  id: string
+  name: string
+  description: string
+  category: ItemCategory
+}
+
 export interface SkillTranslation {
   realWorldSkill: RealWorldSkill
   fantasyAbility: string

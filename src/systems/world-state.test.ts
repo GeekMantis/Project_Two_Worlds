@@ -46,6 +46,20 @@ describe('WorldState', () => {
     expect(removed.inventory['repair-kit']).toBe(0)
   })
 
+  it('rejects invalid inventory changes', () => {
+    const state = createDefaultWorldState()
+    expect(() => changeWorldStateInventory(state, '', 1)).toThrow(
+      'Inventory item id must not be empty',
+    )
+    expect(() =>
+      changeWorldStateInventory(state, 'repair-kit', Number.NaN),
+    ).toThrow('Inventory change must be a safe integer')
+    state.inventory['repair-kit'] = Number.MAX_SAFE_INTEGER
+    expect(() => changeWorldStateInventory(state, 'repair-kit', 1)).toThrow(
+      'Inventory quantity exceeds the safe integer range',
+    )
+  })
+
   it('travels between worlds without changing the other state', () => {
     const state = createDefaultWorldState()
     const changed = travelToWorld(state, 'asterra')

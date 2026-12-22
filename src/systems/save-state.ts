@@ -28,6 +28,19 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0
 }
 
+function isInventory(value: unknown): value is Record<string, number> {
+  return (
+    isRecord(value) &&
+    Object.entries(value).every(
+      ([itemId, quantity]) =>
+        isNonEmptyString(itemId) &&
+        typeof quantity === 'number' &&
+        Number.isSafeInteger(quantity) &&
+        quantity >= 0,
+    )
+  )
+}
+
 function isWorkShiftResponseValue(
   value: unknown,
 ): value is WorkShiftResponseValue {
@@ -109,7 +122,7 @@ export function deserializeWorldState(serialized: string): WorldState {
     !isRecord(value.player) ||
     !('skills' in value.player) ||
     !isRecord(value.player.skills) ||
-    !('inventory' in value) ||
+    !isInventory(value.inventory) ||
     !('relationships' in value) ||
     !('clues' in value) ||
     !('flags' in value)
