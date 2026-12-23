@@ -99,22 +99,27 @@ export class MapScene extends Phaser.Scene {
     const portal = portalContent[0]!
     this.signpostPosition = isFantasy ? { x: 120, y: 56 } : { x: 376, y: 224 }
 
-    const map = this.make.tilemap({ key: REAL_WORLD_MAP_CONFIG.key })
-    const tileset = map.addTilesetImage(
-      REAL_WORLD_MAP_CONFIG.tilesetName,
-      REAL_WORLD_MAP_CONFIG.tilesetKey,
-    )
+    const map = !isFantasy
+      ? this.make.tilemap({ key: REAL_WORLD_MAP_CONFIG.key })
+      : undefined
+    const tileset = map
+      ? map.addTilesetImage(
+          REAL_WORLD_MAP_CONFIG.tilesetName,
+          REAL_WORLD_MAP_CONFIG.tilesetKey,
+        )
+      : undefined
 
-    if (!tileset) {
+    if (map && !tileset) {
       throw new Error('Failed to create neighborhood tileset')
     }
 
-    const groundLayer = !isFantasy
-      ? map.createLayer(REAL_WORLD_MAP_CONFIG.layerName, tileset, 0, 0)
-      : null
+    const groundLayer =
+      map && tileset
+        ? map.createLayer(REAL_WORLD_MAP_CONFIG.layerName, tileset, 0, 0)
+        : null
     groundLayer?.setCollision([...REAL_WORLD_MAP_CONFIG.collisionGids])
-    const locationLayer = map.getObjectLayer('Locations')
-    if (!locationLayer) {
+    const locationLayer = map?.getObjectLayer('Locations')
+    if (map && !locationLayer) {
       throw new Error('Neighborhood map is missing its Locations layer')
     }
     for (const location of isFantasy ? [] : locationLayer.objects) {
@@ -206,8 +211,8 @@ export class MapScene extends Phaser.Scene {
         },
       )
     }
-    const width = isFantasy ? 320 : map.widthInPixels
-    const height = isFantasy ? 180 : map.heightInPixels
+    const width = isFantasy ? 320 : (map?.widthInPixels ?? 320)
+    const height = isFantasy ? 180 : (map?.heightInPixels ?? 384)
     this.physics.world.setBounds(0, 0, width, height)
     this.cameras.main.setBounds(0, 0, width, height)
     this.cameras.main.centerOn(width / 2, height / 2)

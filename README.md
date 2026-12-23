@@ -38,7 +38,7 @@ The M0 foundation and future demo releases are published at:
 
 ## Latest release
 
-**[v0.0.4 — M3 Character and Progression](https://github.com/GeekMantis/Project_Two_Worlds/releases/tag/v0.0.4)** adds character creation, skill progression, personality, a demo HUD, and pause/settings controls.
+**[v0.1.0 — First Playable Demo](https://github.com/GeekMantis/Project_Two_Worlds/releases/tag/v0.1.0)** includes the Real-World life loop, ECHO investigation, Fantasy combat, companions, cross-world portals, accessibility settings, and demo audio placeholders.
 
 ## Repository workflow
 
