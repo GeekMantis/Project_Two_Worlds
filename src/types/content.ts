@@ -151,6 +151,13 @@ export interface ButterflyPortalDefinition {
   requiredFlags: Record<string, boolean>
   realWorldTimeCost: number
   chargeCost: number
+  consequence?: {
+    id: string
+    worlds: Record<
+      'real-world' | 'asterra',
+      { flag: string; eventPriority: number }
+    >
+  }
 }
 
 export interface EconomyConfig {

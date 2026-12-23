@@ -1,0 +1,11 @@
+[
+  {
+    "id": "old-town-relay",
+    "name": "The Mirror Relay",
+    "realAction": "Repair the Old Town relay",
+    "fantasyDoor": "Ashen Archive door",
+    "actionFlag": "old_town_relay_repaired",
+    "portalFlag": "butterfly_portal_open",
+    "doorFlag": "ashen_archive_door_open"
+  }
+]

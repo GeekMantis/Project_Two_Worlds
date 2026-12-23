@@ -38,7 +38,21 @@ function isPortal(value: unknown): value is ButterflyPortalDefinition {
         isNonEmptyString(flagId) && typeof enabled === 'boolean',
     ) &&
     isPositiveSafeInteger(value.realWorldTimeCost) &&
-    isPositiveSafeInteger(value.chargeCost)
+    isPositiveSafeInteger(value.chargeCost) &&
+    (value.consequence === undefined ||
+      (isRecord(value.consequence) &&
+        isNonEmptyString(value.consequence.id) &&
+        isRecord(value.consequence.worlds) &&
+        WORLDS.every((world) => {
+          const effect = (
+            value.consequence as { worlds: Record<string, unknown> }
+          ).worlds[world]
+          return (
+            isRecord(effect) &&
+            isNonEmptyString(effect.flag) &&
+            isPositiveSafeInteger(effect.eventPriority)
+          )
+        })))
   )
 }
 
@@ -75,6 +89,13 @@ function advanceRealWorldTime(state: WorldState, periods: number): WorldState {
     ...state,
     realWorldTime: { day, period: PERIODS[periodIndex]! },
   }
+}
+
+export function returnThroughStablePortal(state: WorldState): WorldState {
+  if (state.currentWorld !== 'asterra') {
+    throw new Error('Stable return requires Asterra')
+  }
+  return advanceRealWorldTime(travelToWorld(state, 'real-world'), 1)
 }
 
 export function useButterflyPortal(
@@ -114,5 +135,23 @@ export function useButterflyPortal(
       },
     },
   }
-  return setWorldStateFlag(nextState, 'butterfly_portal_used', true)
+  nextState = setWorldStateFlag(nextState, 'butterfly_portal_used', true)
+  if (portal.consequence) {
+    const consequence = portal.consequence
+    for (const world of WORLDS) {
+      const effect = consequence.worlds[world]
+      nextState = setWorldStateFlag(nextState, effect.flag, true)
+      nextState = {
+        ...nextState,
+        worldEvents: {
+          ...nextState.worldEvents,
+          [world]: {
+            ...nextState.worldEvents[world],
+            [consequence.id]: effect.eventPriority,
+          },
+        },
+      }
+    }
+  }
+  return nextState
 }

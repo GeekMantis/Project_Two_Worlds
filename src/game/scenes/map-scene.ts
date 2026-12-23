@@ -1,9 +1,26 @@
 import Phaser from 'phaser'
 import glitchContent from '../../data/glitches.json'
+import portalContent from '../../data/portals.json'
+import {
+  getCompanionDefinitions,
+  initializeCompanions,
+  joinCompanion,
+  reactCompanion,
+} from '../../systems/companions.ts'
+import {
+  completeRealWorldPuzzleAction,
+  getCrossWorldPuzzles,
+} from '../../systems/cross-world-puzzles.ts'
+import { getFantasyMap } from '../../systems/fantasy-maps.ts'
 import {
   evaluateGlitchTriggers,
   isGlitchContent,
 } from '../../systems/glitch-triggers.ts'
+import {
+  isPortalContent,
+  returnThroughStablePortal,
+  useButterflyPortal,
+} from '../../systems/portals.ts'
 import { loadWorldState, saveWorldState } from '../../systems/save-state.ts'
 import { createDefaultWorldState } from '../../systems/world-state.ts'
 import type { GlitchDefinition } from '../../types/content.ts'
@@ -47,7 +64,7 @@ export class MapScene extends Phaser.Scene {
     Phaser.Input.Keyboard.Key
   >
   private interactionKey?: Phaser.Input.Keyboard.Key
-  private readonly signpostPosition = { x: 376, y: 224 }
+  private signpostPosition = { x: 376, y: 224 }
 
   constructor() {
     super(SceneKeys.Map)
@@ -55,7 +72,13 @@ export class MapScene extends Phaser.Scene {
 
   create(): void {
     const loadedWorldState = loadWorldState(localStorage)
-    const worldState = loadedWorldState ?? createDefaultWorldState()
+    const worldState = initializeCompanions(
+      loadedWorldState ?? createDefaultWorldState(),
+      getCompanionDefinitions(),
+    )
+    if (!loadedWorldState || !loadedWorldState.companions.mara) {
+      saveWorldState(localStorage, worldState)
+    }
     const glitchEvaluation = evaluateGlitchTriggers(
       worldState,
       GLITCH_DEFINITIONS,
@@ -63,6 +86,14 @@ export class MapScene extends Phaser.Scene {
     if (glitchEvaluation.triggered.length > 0) {
       saveWorldState(localStorage, glitchEvaluation.state)
     }
+
+    const isFantasy = worldState.currentWorld === 'asterra'
+    const puzzle = getCrossWorldPuzzles()[0]!
+    const companion = getCompanionDefinitions()[0]!
+    if (!isPortalContent(portalContent))
+      throw new Error('Invalid portal content')
+    const portal = portalContent[0]!
+    this.signpostPosition = isFantasy ? { x: 120, y: 56 } : { x: 376, y: 224 }
 
     const map = this.make.tilemap({ key: REAL_WORLD_MAP_CONFIG.key })
     const tileset = map.addTilesetImage(
@@ -74,18 +105,15 @@ export class MapScene extends Phaser.Scene {
       throw new Error('Failed to create neighborhood tileset')
     }
 
-    const groundLayer = map.createLayer(
-      REAL_WORLD_MAP_CONFIG.layerName,
-      tileset,
-      0,
-      0,
-    )
+    const groundLayer = !isFantasy
+      ? map.createLayer(REAL_WORLD_MAP_CONFIG.layerName, tileset, 0, 0)
+      : null
     groundLayer?.setCollision([...REAL_WORLD_MAP_CONFIG.collisionGids])
     const locationLayer = map.getObjectLayer('Locations')
     if (!locationLayer) {
       throw new Error('Neighborhood map is missing its Locations layer')
     }
-    for (const location of locationLayer.objects) {
+    for (const location of isFantasy ? [] : locationLayer.objects) {
       if (
         !location.name ||
         !isNeighborhoodLocationType(location.type) ||
@@ -125,12 +153,64 @@ export class MapScene extends Phaser.Scene {
         .setOrigin(0.5)
         .setDepth(depth + 2)
     }
-    this.cameras.main.setBounds(0, 0, map.widthInPixels, map.heightInPixels)
-    this.cameras.main.centerOn(map.widthInPixels / 2, map.heightInPixels / 2)
+    let fantasyWalls: Phaser.Physics.Arcade.StaticGroup | undefined
+    let fantasyStart = { x: 24, y: 24 }
+    if (isFantasy) {
+      const fantasyMap = getFantasyMap('ashen-archive-dungeon')
+      if (!fantasyMap) throw new Error('Missing Ashen Archive map')
+      fantasyWalls = this.physics.add.staticGroup()
+      fantasyStart = {
+        x:
+          fantasyMap.playerStart.x * fantasyMap.tileSize +
+          fantasyMap.tileSize / 2,
+        y:
+          fantasyMap.playerStart.y * fantasyMap.tileSize +
+          fantasyMap.tileSize / 2,
+      }
+      this.cameras.main.setBackgroundColor('#292044')
+      fantasyMap.terrain.forEach((row, y) =>
+        [...row].forEach((tile, x) => {
+          const cell = this.add.rectangle(
+            x * 16 + 8,
+            y * 16 + 8,
+            15,
+            15,
+            tile === '#' ? 0x383052 : 0x766683,
+          )
+          if (tile === '#') fantasyWalls?.add(cell)
+        }),
+      )
+      const door = this.add.rectangle(
+        120,
+        56,
+        12,
+        16,
+        worldState.puzzles[puzzle.id]?.fantasyDoorOpen ? 0x62d49a : 0xb54b54,
+      )
+      if (!worldState.puzzles[puzzle.id]?.fantasyDoorOpen)
+        fantasyWalls.add(door)
+      this.add.text(
+        145,
+        52,
+        worldState.puzzles[puzzle.id]?.fantasyDoorOpen
+          ? 'DOOR OPEN'
+          : 'DOOR SEALED',
+        {
+          color: '#ffffff',
+          fontFamily: 'monospace',
+          fontSize: '8px',
+        },
+      )
+    }
+    const width = isFantasy ? 320 : map.widthInPixels
+    const height = isFantasy ? 180 : map.heightInPixels
+    this.physics.world.setBounds(0, 0, width, height)
+    this.cameras.main.setBounds(0, 0, width, height)
+    this.cameras.main.centerOn(width / 2, height / 2)
 
     this.player = this.add.rectangle(
-      REAL_WORLD_MAP_CONFIG.playerStart.x,
-      REAL_WORLD_MAP_CONFIG.playerStart.y,
+      isFantasy ? fantasyStart.x : REAL_WORLD_MAP_CONFIG.playerStart.x,
+      isFantasy ? fantasyStart.y : REAL_WORLD_MAP_CONFIG.playerStart.y,
       12,
       16,
       0xf8fafc,
@@ -141,6 +221,7 @@ export class MapScene extends Phaser.Scene {
     if (groundLayer) {
       this.physics.add.collider(this.player, groundLayer)
     }
+    if (fantasyWalls) this.physics.add.collider(this.player, fantasyWalls)
     this.cameras.main.startFollow(this.player, true, 1, 1)
     this.sound.volume = loadGameSettings(localStorage).masterVolume
     this.input.keyboard?.on('keydown-ESC', () => {
@@ -148,13 +229,114 @@ export class MapScene extends Phaser.Scene {
       this.scene.launch(SceneKeys.Pause)
     })
 
-    this.add
-      .text(376, 208, 'OLD TOWN', {
-        color: '#f8fafc',
+    if (!isFantasy)
+      this.add
+        .text(376, 208, 'OLD TOWN', {
+          color: '#f8fafc',
+          fontFamily: 'monospace',
+          fontSize: '8px',
+        })
+        .setOrigin(0.5)
+
+    const message = this.add
+      .text(4, 130, '', {
+        color: '#ffffff',
         fontFamily: 'monospace',
         fontSize: '8px',
+        backgroundColor: '#0f172a',
+        wordWrap: { width: 310 },
       })
-      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setDepth(1001)
+      .setPadding(3)
+
+    const describe = (state: typeof worldState, notice = ''): void => {
+      const member = state.companions[companion.id]!
+      const traits = Object.values(member.traits).join('/')
+      message.setText(
+        [
+          notice,
+          isFantasy
+            ? 'E: inspect door  B: return to Old Town'
+            : 'At OLD TOWN: E repair  R recruit  P portal',
+          'H support/amends  K break promise  L safety failure',
+          `${companion.name}: ${member.status} ${traits} L${member.loyalty} T${member.trust} S${member.safety}`,
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      )
+    }
+    describe(glitchEvaluation.state)
+
+    const handleAction = (event: KeyboardEvent): void => {
+      const key = event.key.toLowerCase()
+      if (
+        !['e', 'r', 'p', 'h', 'k', 'l', 'b'].includes(key) ||
+        event.repeat ||
+        !this.player ||
+        !isInteractionInRange(
+          { x: this.player.x, y: this.player.y },
+          this.signpostPosition,
+          32,
+        )
+      )
+        return
+      let state = loadWorldState(localStorage) ?? worldState
+      try {
+        let notice = ''
+        if (key === 'e' && !isFantasy) {
+          state = completeRealWorldPuzzleAction(state, puzzle)
+          notice = 'Relay repaired; the Archive door opens.'
+        } else if (key === 'e' && isFantasy) {
+          notice = state.puzzles[puzzle.id]?.fantasyDoorOpen
+            ? 'The Archive door is open.'
+            : 'The Archive door is sealed.'
+        } else if (key === 'r') {
+          state = joinCompanion(state, companion)
+          notice = `${companion.name} joined the party.`
+        } else if (key === 'h') {
+          state = reactCompanion(
+            state,
+            companion,
+            state.companions[companion.id]?.status === 'left'
+              ? 'make-amends'
+              : 'support',
+          )
+          notice = 'You followed through for Mara.'
+        } else if (key === 'k' || key === 'l') {
+          state = reactCompanion(
+            state,
+            companion,
+            key === 'k' ? 'broken-promise' : 'safety-failure',
+          )
+          notice =
+            state.companions[companion.id]?.status === 'left'
+              ? 'Mara left. Make amends, then recruit again.'
+              : 'Mara feels less safe.'
+        } else if (key === 'p' && !isFantasy) {
+          state = useButterflyPortal(state, portal)
+          saveWorldState(localStorage, state)
+          this.scene.restart()
+          return
+        } else if (key === 'b' && isFantasy) {
+          state = returnThroughStablePortal(state)
+          saveWorldState(localStorage, state)
+          this.scene.restart()
+          return
+        } else return
+        saveWorldState(localStorage, state)
+        describe(state, notice)
+      } catch (error) {
+        describe(
+          state,
+          error instanceof Error ? error.message : 'Action unavailable',
+        )
+      }
+    }
+    this.input.keyboard?.on('keydown', handleAction)
+    this.events.once('shutdown', () =>
+      this.input.keyboard?.off('keydown', handleAction),
+    )
     this.interactionKey = this.input.keyboard?.addKey('E')
 
     this.cursors = this.input.keyboard?.createCursorKeys()

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "mara",
+    "name": "Mara Vale",
+    "archetype": "Skeptic",
+    "history": "An Old Town investigator tracing disappearances linked to ECHO.",
+    "faction": "independent",
+    "needFlag": "old_town_relay_repaired",
+    "minimumTrust": 20,
+    "initial": { "loyalty": 60, "trust": 40, "safety": 60, "ambition": 50 },
+    "traitRules": [
+      {
+        "id": "approach",
+        "options": [
+          { "id": "cautious", "belief": "Safety comes before a breakthrough.", "supportLoyaltyBonus": 2 },
+          { "id": "brave", "belief": "A risk is worthwhile when others need help.", "supportLoyaltyBonus": 0 }
+        ]
+      },
+      {
+        "id": "outlook",
+        "options": [
+          { "id": "pragmatic", "belief": "Evidence matters more than promises.", "supportLoyaltyBonus": 0 },
+          { "id": "idealistic", "belief": "Keeping a promise can change both worlds.", "supportLoyaltyBonus": 2 }
+        ]
+      }
+    ]
+  }
+]
