@@ -26,15 +26,31 @@ describe('game settings', () => {
 
   it('persists and reloads the master volume', () => {
     const storage = createStorage()
-    saveGameSettings(storage, { masterVolume: 0.6 })
+    const settings = {
+      ...DEFAULT_GAME_SETTINGS,
+      masterVolume: 0.6,
+      highContrast: true,
+      reducedMotion: true,
+    }
+    saveGameSettings(storage, settings)
 
-    expect(loadGameSettings(storage)).toEqual({ masterVolume: 0.6 })
+    expect(loadGameSettings(storage)).toEqual(settings)
+  })
+
+  it('fills accessibility defaults when loading earlier saved settings', () => {
+    expect(loadGameSettings(createStorage('{"masterVolume":0.4}'))).toEqual({
+      ...DEFAULT_GAME_SETTINGS,
+      masterVolume: 0.4,
+    })
   })
 
   it('rejects invalid saved settings', () => {
     expect(() => loadGameSettings(createStorage('{"masterVolume":2}'))).toThrow(
       'Invalid saved game settings',
     )
+    expect(() =>
+      loadGameSettings(createStorage('{"masterVolume":0.5,"largeText":"yes"}')),
+    ).toThrow('Invalid saved game settings')
   })
 
   it('adjusts volume in tenths and clamps it to the supported range', () => {

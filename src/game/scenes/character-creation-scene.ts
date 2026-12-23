@@ -10,10 +10,12 @@ import {
   createDefaultWorldState,
 } from '../../systems/world-state.ts'
 import type { CharacterBackground } from '../../types/content.ts'
+import { announceGameStatus } from '../accessible-ui.ts'
 import {
   getNextBackgroundIndex,
   STARTING_TRAITS,
 } from '../character-selection.ts'
+import { loadGameSettings } from '../settings.ts'
 import { SceneKeys } from './scene-keys.ts'
 
 export class CharacterCreationScene extends Phaser.Scene {
@@ -22,33 +24,44 @@ export class CharacterCreationScene extends Phaser.Scene {
   }
 
   create(): void {
+    const settings = loadGameSettings(localStorage)
+    this.events.once('shutdown', () =>
+      this.input.keyboard?.removeAllListeners(),
+    )
     const backgrounds = backgroundsJson as CharacterBackground[]
     let selectedIndex = 0
     let step: 'background' | 'trait' = 'background'
+    this.cameras.main.setBackgroundColor(
+      settings.highContrast ? '#000000' : '#101827',
+    )
+    this.add
+      .rectangle(160, 90, 264, 132, 0x0f172a, 0.94)
+      .setStrokeStyle(2, settings.highContrast ? 0xffffff : 0x64748b)
+    this.add.rectangle(160, 47, 264, 2, 0xfbbf24)
     const backgroundOptions = backgrounds.map((background, index) =>
       this.add
         .text(160, 65 + index * 18, background.name, {
-          color: '#cbd5e1',
+          color: settings.highContrast ? '#ffffff' : '#cbd5e1',
           fontFamily: 'monospace',
-          fontSize: '10px',
+          fontSize: settings.largeText ? '11px' : '10px',
         })
         .setOrigin(0.5),
     )
     const traitOptions = STARTING_TRAITS.map((trait, index) =>
       this.add
         .text(160, 65 + index * 18, trait.name, {
-          color: '#cbd5e1',
+          color: settings.highContrast ? '#ffffff' : '#cbd5e1',
           fontFamily: 'monospace',
-          fontSize: '10px',
+          fontSize: settings.largeText ? '11px' : '10px',
         })
         .setVisible(false)
         .setOrigin(0.5),
     )
     const heading = this.add
       .text(160, 35, 'CHOOSE BACKGROUND', {
-        color: '#f8fafc',
+        color: settings.highContrast ? '#ffffff' : '#f8fafc',
         fontFamily: 'monospace',
-        fontSize: '12px',
+        fontSize: settings.largeText ? '13px' : '12px',
       })
       .setOrigin(0.5)
 
@@ -56,7 +69,15 @@ export class CharacterCreationScene extends Phaser.Scene {
       if (step === 'background') {
         backgroundOptions.forEach((text, index) => {
           text.setVisible(true)
-          text.setColor(index === selectedIndex ? '#f8fafc' : '#cbd5e1')
+          text.setColor(
+            index === selectedIndex
+              ? settings.highContrast
+                ? '#ffff00'
+                : '#f8fafc'
+              : settings.highContrast
+                ? '#ffffff'
+                : '#cbd5e1',
+          )
           text.setText(
             index === selectedIndex
               ? `> ${backgrounds[index]?.name}`
@@ -69,7 +90,15 @@ export class CharacterCreationScene extends Phaser.Scene {
         backgroundOptions.forEach((text) => text.setVisible(false))
         traitOptions.forEach((text, index) => {
           text.setVisible(true)
-          text.setColor(index === selectedIndex ? '#f8fafc' : '#cbd5e1')
+          text.setColor(
+            index === selectedIndex
+              ? settings.highContrast
+                ? '#ffff00'
+                : '#f8fafc'
+              : settings.highContrast
+                ? '#ffffff'
+                : '#cbd5e1',
+          )
           text.setText(
             index === selectedIndex
               ? `> ${STARTING_TRAITS[index]?.name}`
@@ -78,6 +107,13 @@ export class CharacterCreationScene extends Phaser.Scene {
         })
         heading.setText('CHOOSE STARTING TRAIT')
       }
+      const selection =
+        step === 'background'
+          ? backgrounds[selectedIndex]?.name
+          : STARTING_TRAITS[selectedIndex]?.name
+      announceGameStatus(
+        `${step === 'background' ? 'Choose background' : 'Choose starting trait'}. ${selection ?? ''}. Use arrow keys to choose.`,
+      )
     }
 
     this.input.keyboard?.on('keydown-UP', () => {

@@ -35,7 +35,22 @@ export function createGame(parent: string): Phaser.Game {
     ],
   })
 
+  const host = document.getElementById(parent)
+  const announcer = document.createElement('div')
+  announcer.id = 'game-announcer'
+  announcer.className = 'visually-hidden'
+  announcer.setAttribute('role', 'status')
+  announcer.setAttribute('aria-live', 'polite')
+  host?.append(announcer)
+
   const resizeCanvas = (): void => {
+    game.canvas.setAttribute('role', 'application')
+    game.canvas.setAttribute(
+      'aria-label',
+      'Project Two Worlds. Use arrow keys or WASD to navigate, Enter to select, and Escape to pause.',
+    )
+    game.canvas.setAttribute('aria-describedby', 'game-announcer')
+    game.canvas.tabIndex = 0
     applyIntegerPixelScale(game.canvas, window.innerWidth, window.innerHeight)
   }
 

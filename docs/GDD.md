@@ -353,9 +353,9 @@ No MMO feature should require the solo build to depend on a network server.
 | Animation | 3 to 4-frame idle/walk cycles; hand-authored combat poses |
 | UI | Clean pixel panels with transparent modern keyboard/gamepad navigation |
 
-The demo map HUD is fixed to the camera and shows the current world and time, character background and personality focus, and skill levels.
+The demo opens on a framed title screen with a clear New Game prompt and keyboard, pointer, and gamepad navigation. The map HUD is fixed to the camera and shows the current world and time, character background and personality focus, and skill levels. The Phaser canvas has a descriptive accessible name and a live status region announces menu selection and setting changes.
 
-Pressing Escape on the map opens a pause menu with Resume, Settings, and Return to Title. Settings provide a persistent master-volume control adjustable by keyboard, gamepad, or pointer.
+Pressing Escape on the map opens a pause menu with Resume, Accessibility & Audio, and Return to Title. Settings are stored in `project-two-worlds-settings` and adjustable by keyboard, gamepad, or pointer: master volume, large text, high contrast, reduced motion, subtitles, and visual sound cues. The subtitle and cue preferences default on; all important map and menu information remains visible without audio.
 
 The camera uses restrained character focus and no dynamic resolution that breaks the pixel grid.
 
@@ -368,6 +368,10 @@ The camera uses restrained character focus and no dynamic resolution that breaks
 | Combat | Clear short loops and reactive track layers rather than continuous long cues |
 | Sound | Light 16-bit effects with layered modern recording for key moments |
 | Accessibility | Subtitles, visual indicators for story and combat cues, and no essential sound-only clues |
+
+The offline demo uses WebAudio-generated placeholder loops and effects defined in `src/data/audio-presets.json`; it does not fetch audio or depend on external assets. The Real World and Asterra have distinct looping motifs. UI navigation/confirmation, portal travel, and reserved combat attack/hit effects use short synthesized tones controlled by the saved master volume. These placeholders can later be replaced with locally authored recordings without changing scene or game-system logic.
+
+The pause settings expose persistent master volume, large text, high contrast, reduced motion, subtitles, and visual sound cues. Reduced motion suppresses map glitch animations; text size and contrast affect the title, character-creation screen, pause menu, and map HUD. Menu choices are keyboard/gamepad navigable and announced through a polite live region. Dialogue and combat must continue to expose their essential cues visually and must never rely on sound alone.
 
 ## 12. Demo scope
 
