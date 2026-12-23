@@ -1,0 +1,31 @@
+[
+  {
+    "id": "ironbound-sword",
+    "name": "Ironbound Sword",
+    "description": "A dependable blade with a runic edge.",
+    "slot": "weapon",
+    "bonuses": {
+      "attack": 3
+    }
+  },
+  {
+    "id": "ashguard-vest",
+    "name": "Ashguard Vest",
+    "description": "Layered leather that turns aside glancing blows.",
+    "slot": "armor",
+    "bonuses": {
+      "maxHp": 8,
+      "defense": 2
+    }
+  },
+  {
+    "id": "copper-sigil",
+    "name": "Copper Sigil",
+    "description": "A warm charm that steadies the bearer’s focus.",
+    "slot": "accessory",
+    "bonuses": {
+      "maxMp": 3,
+      "speed": 1
+    }
+  }
+]

@@ -255,6 +255,15 @@ export interface SkillTranslation {
   realWorldSkill: RealWorldSkill
   fantasyAbility: string
   sharedPrinciple: string
+  unlocks: {
+    id: string
+    name: string
+    minimumSkillLevel: number
+    kind: 'damage' | 'heal'
+    target: 'enemy' | 'ally' | 'self'
+    power: number
+    manaCost: number
+  }[]
 }
 
 export interface CharacterBackground {

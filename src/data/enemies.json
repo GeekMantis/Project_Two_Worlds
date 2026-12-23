@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ash-coast-raider",
+    "name": "Ash Coast Raider",
+    "description": "A desperate scavenger fighting to protect a dwindling supply.",
+    "ai": "aggressive",
+    "stats": {
+      "maxHp": 26,
+      "maxMp": 0,
+      "attack": 7,
+      "defense": 2,
+      "speed": 5
+    },
+    "abilities": []
+  },
+  {
+    "id": "echo-sentinel",
+    "name": "ECHO Sentinel",
+    "description": "A rune-bound construct that strikes with measured force.",
+    "ai": "aggressive",
+    "stats": {
+      "maxHp": 34,
+      "maxMp": 3,
+      "attack": 6,
+      "defense": 4,
+      "speed": 4
+    },
+    "abilities": [
+      {
+        "id": "pulse-strike",
+        "name": "Pulse Strike",
+        "kind": "damage",
+        "target": "enemy",
+        "power": 5,
+        "manaCost": 2
+      }
+    ]
+  },
+  {
+    "id": "echo-warden",
+    "name": "ECHO Warden",
+    "description": "A towering archive guardian that adapts its attack pattern.",
+    "ai": "boss",
+    "stats": {
+      "maxHp": 96,
+      "maxMp": 12,
+      "attack": 10,
+      "defense": 6,
+      "speed": 6
+    },
+    "abilities": [
+      {
+        "id": "fracture-wave",
+        "name": "Fracture Wave",
+        "kind": "damage",
+        "target": "enemy",
+        "power": 7,
+        "manaCost": 3
+      }
+    ]
+  }
+]
