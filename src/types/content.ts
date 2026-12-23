@@ -120,6 +120,20 @@ export interface InvestigationClue {
 export interface InvestigationHypothesis {
   id: string
   description: string
+  outcome: InvestigationOutcome
+}
+
+export interface InvestigationOutcomeRelationship {
+  npcId: string
+  dimension: RelationshipDimension
+  change: number
+}
+
+export interface InvestigationOutcome {
+  successFlag: string
+  badLeadFlag: string
+  successRelationship?: InvestigationOutcomeRelationship
+  badLeadRelationship?: InvestigationOutcomeRelationship
 }
 
 export interface InvestigationGraph {

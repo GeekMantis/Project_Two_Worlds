@@ -2,8 +2,12 @@ import type {
   InvestigationClue,
   InvestigationGraph,
   InvestigationHypothesis,
+  InvestigationOutcome,
 } from '../types/content.ts'
+import { RELATIONSHIP_DIMENSIONS } from '../types/content.ts'
 import { loadJsonContent } from './content-loader.ts'
+import { changeRelationship } from './relationships.ts'
+import { setWorldStateFlag, type WorldState } from './world-state.ts'
 
 const DEFAULT_INVESTIGATION_URL = new URL(
   '../data/investigation.json',
@@ -24,6 +28,20 @@ function isUniqueStringList(value: unknown): value is string[] {
     Array.isArray(value) &&
     value.every(isNonEmptyString) &&
     new Set(value).size === value.length
+  )
+}
+
+function isInvestigationRelationship(
+  value: unknown,
+): value is NonNullable<InvestigationOutcome['successRelationship']> {
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.npcId) &&
+    RELATIONSHIP_DIMENSIONS.some(
+      (dimension) => dimension === value.dimension,
+    ) &&
+    typeof value.change === 'number' &&
+    Number.isSafeInteger(value.change)
   )
 }
 
@@ -48,10 +66,29 @@ function isInvestigationClueList(value: unknown): value is InvestigationClue[] {
 function isInvestigationHypothesis(
   value: unknown,
 ): value is InvestigationHypothesis {
+  if (
+    !isRecord(value) ||
+    !isNonEmptyString(value.id) ||
+    !isNonEmptyString(value.description) ||
+    !isRecord(value.outcome)
+  ) {
+    return false
+  }
+
+  const outcome = value.outcome
+  if (
+    !isNonEmptyString(outcome.successFlag) ||
+    !isNonEmptyString(outcome.badLeadFlag)
+  ) {
+    return false
+  }
+  if (outcome.successFlag === outcome.badLeadFlag) return false
+
   return (
-    isRecord(value) &&
-    isNonEmptyString(value.id) &&
-    isNonEmptyString(value.description)
+    (outcome.successRelationship === undefined ||
+      isInvestigationRelationship(outcome.successRelationship)) &&
+    (outcome.badLeadRelationship === undefined ||
+      isInvestigationRelationship(outcome.badLeadRelationship))
   )
 }
 
@@ -103,4 +140,86 @@ export function loadInvestigationGraph(
   url = DEFAULT_INVESTIGATION_URL,
 ): Promise<InvestigationGraph> {
   return loadJsonContent(url, isInvestigationGraph)
+}
+
+export interface InvestigationCollectionResult {
+  state: WorldState
+  collected: boolean
+}
+
+export function collectInvestigationClue(
+  state: WorldState,
+  graph: InvestigationGraph,
+  clueId: string,
+): InvestigationCollectionResult {
+  if (!isInvestigationGraph(graph)) {
+    throw new Error('Invalid investigation graph')
+  }
+
+  const clue = graph.clues.find((candidate) => candidate.id === clueId)
+  if (!clue) throw new Error(`Unknown investigation clue: ${clueId}`)
+  if (state.currentWorld !== clue.world) {
+    throw new Error(`Clue is unavailable in the current world: ${clueId}`)
+  }
+  if (state.clues.includes(clueId)) {
+    return { state, collected: false }
+  }
+
+  return {
+    state: {
+      ...state,
+      clues: [...state.clues, clueId],
+    },
+    collected: true,
+  }
+}
+
+export interface InvestigationConclusionResult {
+  state: WorldState
+  outcome: 'supported' | 'bad-lead'
+}
+
+export function concludeInvestigation(
+  state: WorldState,
+  graph: InvestigationGraph,
+  hypothesisId: string,
+): InvestigationConclusionResult {
+  if (!isInvestigationGraph(graph)) {
+    throw new Error('Invalid investigation graph')
+  }
+
+  const hypothesis = graph.hypotheses.find(
+    (candidate) => candidate.id === hypothesisId,
+  )
+  if (!hypothesis) {
+    throw new Error(`Unknown investigation hypothesis: ${hypothesisId}`)
+  }
+
+  const supported = graph.clues.some(
+    (clue) =>
+      state.clues.includes(clue.id) &&
+      clue.supportsHypotheses.includes(hypothesisId),
+  )
+  const outcome = supported ? 'supported' : 'bad-lead'
+  const outcomeConfig = hypothesis.outcome
+  let nextState = setWorldStateFlag(state, outcomeConfig.successFlag, supported)
+  nextState = setWorldStateFlag(
+    nextState,
+    outcomeConfig.badLeadFlag,
+    !supported,
+  )
+
+  const relationship = supported
+    ? outcomeConfig.successRelationship
+    : outcomeConfig.badLeadRelationship
+  if (relationship) {
+    nextState = changeRelationship(
+      nextState,
+      relationship.npcId,
+      relationship.change,
+      relationship.dimension,
+    )
+  }
+
+  return { state: nextState, outcome }
 }

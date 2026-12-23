@@ -206,6 +206,8 @@ Investigation is a clue graph rather than a generic highlighted-object system. T
 
 The opening graph includes a duplicated public-terminal maintenance log that supports the hypothesis that ECHO is mapping magical signals through public devices.
 
+Supported conclusions set a success flag and may improve an NPC relationship; conclusions without supporting evidence become bad leads, set a bad-lead flag, and may damage that NPC's trust.
+
 ### Social encounters
 
 Real-World encounters use tactical turn-based or timed dialogue depending on tension. The player chooses an approach and supporting skill.

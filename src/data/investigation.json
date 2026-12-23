@@ -12,7 +12,21 @@
   "hypotheses": [
     {
       "id": "echo-maps-magical-signals",
-      "description": "ECHO is using public devices to map magical phenomena."
+      "description": "ECHO is using public devices to map magical phenomena.",
+      "outcome": {
+        "successFlag": "echo_origin_hypothesis_supported",
+        "badLeadFlag": "echo_origin_hypothesis_bad_lead",
+        "successRelationship": {
+          "npcId": "mara",
+          "dimension": "trust",
+          "change": 1
+        },
+        "badLeadRelationship": {
+          "npcId": "mara",
+          "dimension": "trust",
+          "change": -1
+        }
+      }
     }
   ]
 }
