@@ -269,12 +269,58 @@ export function deserializeWorldState(serialized: string): WorldState {
     throw new Error('Invalid saved WorldState')
   }
 
+  const crossWorldTravel =
+    'crossWorldTravel' in value && isRecord(value.crossWorldTravel)
+      ? value.crossWorldTravel
+      : null
+  const portalCharges =
+    crossWorldTravel !== null && isRecord(crossWorldTravel.portalCharges)
+      ? crossWorldTravel.portalCharges
+      : {}
+  if (
+    !Object.entries(portalCharges).every(
+      ([portalId, charge]) =>
+        isNonEmptyString(portalId) &&
+        typeof charge === 'number' &&
+        Number.isSafeInteger(charge) &&
+        charge >= 0,
+    )
+  ) {
+    throw new Error('Invalid saved WorldState')
+  }
+
+  const lastDestination =
+    crossWorldTravel?.lastDestination === 'real-world' ||
+    crossWorldTravel?.lastDestination === 'asterra'
+      ? crossWorldTravel.lastDestination
+      : null
+  const travelCount =
+    crossWorldTravel &&
+    typeof crossWorldTravel.travelCount === 'number' &&
+    Number.isSafeInteger(crossWorldTravel.travelCount) &&
+    crossWorldTravel.travelCount >= 0
+      ? crossWorldTravel.travelCount
+      : 0
+  const lastTravelDay =
+    crossWorldTravel &&
+    typeof crossWorldTravel.lastTravelDay === 'number' &&
+    Number.isSafeInteger(crossWorldTravel.lastTravelDay) &&
+    crossWorldTravel.lastTravelDay >= 1
+      ? crossWorldTravel.lastTravelDay
+      : null
+
   return {
     ...value,
     economy,
     shopStock,
     relationships,
     workShiftResponses,
+    crossWorldTravel: {
+      lastDestination,
+      travelCount,
+      lastTravelDay,
+      portalCharges,
+    },
     player: {
       ...value.player,
       skillExperience,

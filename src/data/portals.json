@@ -1,0 +1,14 @@
+[
+  {
+    "id": "old-town-butterfly",
+    "name": "Old Town Butterfly Portal",
+    "sourceWorld": "real-world",
+    "destinationWorld": "asterra",
+    "minimumDay": 1,
+    "requiredFlags": {
+      "butterfly_portal_open": true
+    },
+    "realWorldTimeCost": 1,
+    "chargeCost": 1
+  }
+]
