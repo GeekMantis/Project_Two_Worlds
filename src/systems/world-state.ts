@@ -16,6 +16,12 @@ export type WorldId = 'real-world' | 'asterra'
 
 export interface WorldState {
   currentWorld: WorldId
+  crossWorldTravel: {
+    lastDestination: WorldId | null
+    travelCount: number
+    lastTravelDay: number | null
+    portalCharges: Record<string, number>
+  }
   character: {
     backgroundId: string
     startingTrait: PersonalityTrait
@@ -60,6 +66,12 @@ export interface CrossWorldEffect {
 export function createDefaultWorldState(): WorldState {
   return {
     currentWorld: 'real-world',
+    crossWorldTravel: {
+      lastDestination: null,
+      travelCount: 0,
+      lastTravelDay: null,
+      portalCharges: {},
+    },
     character: null,
     realWorldTime: {
       day: 1,
@@ -133,6 +145,12 @@ export function travelToWorld(
   return {
     ...state,
     currentWorld: destination,
+    crossWorldTravel: {
+      ...state.crossWorldTravel,
+      lastDestination: destination,
+      travelCount: state.crossWorldTravel.travelCount + 1,
+      lastTravelDay: state.realWorldTime.day,
+    },
   }
 }
 

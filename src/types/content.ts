@@ -142,6 +142,17 @@ export interface InvestigationGraph {
   hypotheses: InvestigationHypothesis[]
 }
 
+export interface ButterflyPortalDefinition {
+  id: string
+  name: string
+  sourceWorld: 'real-world' | 'asterra'
+  destinationWorld: 'real-world' | 'asterra'
+  minimumDay: number
+  requiredFlags: Record<string, boolean>
+  realWorldTimeCost: number
+  chargeCost: number
+}
+
 export interface EconomyConfig {
   rentAmount: number
   firstRentDay: number

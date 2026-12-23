@@ -72,6 +72,8 @@ Asterra is a 16-bit dark-fantasy realm with epic stakes. The tone is high contra
 
 Cross-world travel advances an adjustable **Real-World time cost** by at least one major period. One Asterra encounter can therefore be a few Real-World hours or an entire work shift depending on the portal. Missed shifts, rent, and social events are real consequences, not interrupted cutscenes.
 
+The Old Town Butterfly Portal requires the `butterfly_portal_open` flag, advances Real-World time, consumes an authored portal charge, and persists the last destination and travel count in WorldState.
+
 ## 3. Rogue AI: ECHO
 
 ### Origin
