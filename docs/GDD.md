@@ -290,6 +290,8 @@ Each companion has independent **loyalty**, **trust**, **safety**, and **ambitio
 
 Companions never die permanently. A companion lost to failure leaves the world state changed: they may disappear, oppose the party, lose access to a skill, or become an MMO faction lead.
 
+The F7 demo authors Mara Vale, the Skeptic, in `src/data/companions.json`. Each new playthrough rolls one option and belief from each trait rule once and saves the results. Repairing the Old Town relay meets her need; she joins with at least 20 trust. Support improves trust and loyalty, with loyalty bonuses from her rolled rules. A broken promise, two safety failures, or loyalty or trust below 10 makes her leave. Making amends and meeting the join requirements offers a recovery route; betrayal and combat support remain future work.
+
 ## 9. Cross-world puzzle and consequence examples
 
 | # | Puzzle | World consequences |
@@ -306,6 +308,8 @@ Companions never die permanently. A companion lost to failure leaves the world s
 | 10 | Choose whether to publish ECHO evidence | Increase Real-World panic; create a fantasy refugee faction and alter companion loyalty |
 
 Consequences use JSON-defined state changes: a cross-world action updates flags and event priorities rather than duplicating every system in both worlds.
+
+The F7 Mirror Relay is a paired state in `src/data/cross-world-puzzles.json`: repairing the Old Town relay opens the Butterfly Portal and the Ashen Archive door. Successful portal travel consumes its charge and applies the JSON-authored disturbance flag and event priority to each world; unsuccessful travel applies neither. At the Old Town sign, use E to repair, R to recruit, and P to travel. At the Archive door, E inspects it and B returns by the stable route, advancing Real-World time by one period. Near either interaction point, H supports Mara or makes amends after she leaves, K breaks a promise, and L records a safety failure. Event priorities are persisted for later event scheduling.
 
 ## 10. Ongoing-world and MMO design
 

@@ -6,6 +6,8 @@ import type {
   WorkShiftResponseValue,
 } from '../types/content.ts'
 import { RELATIONSHIP_DIMENSIONS } from '../types/content.ts'
+import { isCompanionStates } from './companions.ts'
+import { isCrossWorldPuzzleStates } from './cross-world-puzzles.ts'
 import { isEquipmentInventory } from './equipment.ts'
 import {
   createDefaultPersonalityState,
@@ -226,6 +228,31 @@ export function deserializeWorldState(serialized: string): WorldState {
 
   const relationships = normalizeRelationships(value.relationships)
 
+  const companions = 'companions' in value ? value.companions : {}
+  const puzzles = 'puzzles' in value ? value.puzzles : {}
+  const worldEvents =
+    'worldEvents' in value
+      ? value.worldEvents
+      : { 'real-world': {}, asterra: {} }
+  if (
+    !isCompanionStates(companions) ||
+    !isCrossWorldPuzzleStates(puzzles) ||
+    !isRecord(worldEvents) ||
+    !['real-world', 'asterra'].every(
+      (world) =>
+        isRecord(worldEvents[world]) &&
+        Object.entries(worldEvents[world]).every(
+          ([id, priority]) =>
+            isNonEmptyString(id) &&
+            typeof priority === 'number' &&
+            Number.isSafeInteger(priority) &&
+            priority > 0,
+        ),
+    )
+  ) {
+    throw new Error('Invalid saved WorldState')
+  }
+
   const skillExperience =
     'skillExperience' in value.player ? value.player.skillExperience : {}
 
@@ -313,6 +340,9 @@ export function deserializeWorldState(serialized: string): WorldState {
 
   return {
     ...value,
+    companions,
+    puzzles,
+    worldEvents,
     economy,
     shopStock,
     relationships,

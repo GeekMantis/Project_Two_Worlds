@@ -1,5 +1,9 @@
 import Phaser from 'phaser'
 import backgroundsJson from '../../data/backgrounds.json'
+import {
+  getCompanionDefinitions,
+  initializeCompanions,
+} from '../../systems/companions.ts'
 import { saveWorldState } from '../../systems/save-state.ts'
 import {
   applyCharacterCreation,
@@ -110,7 +114,10 @@ export class CharacterCreationScene extends Phaser.Scene {
             throw new Error(`Unknown character background: ${backgroundId}`)
           }
           const state = applyCharacterCreation(
-            createDefaultWorldState(),
+            initializeCompanions(
+              createDefaultWorldState(),
+              getCompanionDefinitions(),
+            ),
             backgroundId,
             selected.id,
             background.startingSkills,

@@ -5,6 +5,8 @@ import type {
   RelationshipState,
   WorkShiftResponse,
 } from '../types/content.ts'
+import type { CompanionState } from './companions.ts'
+import type { CrossWorldPuzzleState } from './cross-world-puzzles.ts'
 import type { EquipmentInventory } from './equipment.ts'
 import {
   createDefaultPersonalityState,
@@ -17,6 +19,9 @@ export type WorldId = 'real-world' | 'asterra'
 
 export interface WorldState {
   currentWorld: WorldId
+  companions: Record<string, CompanionState>
+  puzzles: Record<string, CrossWorldPuzzleState>
+  worldEvents: Record<WorldId, Record<string, number>>
   crossWorldTravel: {
     lastDestination: WorldId | null
     travelCount: number
@@ -68,6 +73,9 @@ export interface CrossWorldEffect {
 export function createDefaultWorldState(): WorldState {
   return {
     currentWorld: 'real-world',
+    companions: {},
+    puzzles: {},
+    worldEvents: { 'real-world': {}, asterra: {} },
     crossWorldTravel: {
       lastDestination: null,
       travelCount: 0,

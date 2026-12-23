@@ -9,6 +9,13 @@
       "butterfly_portal_open": true
     },
     "realWorldTimeCost": 1,
-    "chargeCost": 1
+    "chargeCost": 1,
+    "consequence": {
+      "id": "mirror-relay-disturbance",
+      "worlds": {
+        "real-world": { "flag": "old_town_power_disturbed", "eventPriority": 2 },
+        "asterra": { "flag": "archive_magic_disturbed", "eventPriority": 3 }
+      }
+    }
   }
 ]
