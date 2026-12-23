@@ -24,6 +24,8 @@ import {
 import { loadWorldState, saveWorldState } from '../../systems/save-state.ts'
 import { createDefaultWorldState } from '../../systems/world-state.ts'
 import type { GlitchDefinition } from '../../types/content.ts'
+import { announceAudioCue, announceGameStatus } from '../accessible-ui.ts'
+import { getPlaceholderAudio } from '../audio.ts'
 import { getGamepadMovementInput } from '../gamepad-input.ts'
 import { showGlitchEffect } from '../glitch-effects.ts'
 import { formatHudText } from '../hud.ts'
@@ -63,6 +65,7 @@ export class MapScene extends Phaser.Scene {
     'up' | 'down' | 'left' | 'right',
     Phaser.Input.Keyboard.Key
   >
+  private hudText?: Phaser.GameObjects.Text
   private interactionKey?: Phaser.Input.Keyboard.Key
   private signpostPosition = { x: 376, y: 224 }
 
@@ -88,6 +91,7 @@ export class MapScene extends Phaser.Scene {
     }
 
     const isFantasy = worldState.currentWorld === 'asterra'
+    const settings = loadGameSettings(localStorage)
     const puzzle = getCrossWorldPuzzles()[0]!
     const companion = getCompanionDefinitions()[0]!
     if (!isPortalContent(portalContent))
@@ -223,11 +227,46 @@ export class MapScene extends Phaser.Scene {
     }
     if (fantasyWalls) this.physics.add.collider(this.player, fantasyWalls)
     this.cameras.main.startFollow(this.player, true, 1, 1)
-    this.sound.volume = loadGameSettings(localStorage).masterVolume
-    this.input.keyboard?.on('keydown-ESC', () => {
+    this.sound.volume = settings.masterVolume
+    const audio = getPlaceholderAudio()
+    audio.startMusic(
+      isFantasy ? 'asterra' : 'real-world',
+      settings.masterVolume,
+    )
+    const pauseFromKeyboard = (event: KeyboardEvent): void => {
+      if (
+        event.key !== 'Escape' ||
+        event.repeat ||
+        this.scene.isPaused() ||
+        !this.scene.isActive()
+      )
+        return
+      event.preventDefault()
+      audio.playEffect('ui-confirm', settings.masterVolume)
       this.scene.pause()
       this.scene.launch(SceneKeys.Pause)
-    })
+    }
+    window.addEventListener('keydown', pauseFromKeyboard)
+    this.events.once('shutdown', () =>
+      window.removeEventListener('keydown', pauseFromKeyboard),
+    )
+    const refreshSettings = (): void => {
+      Object.assign(settings, loadGameSettings(localStorage))
+      this.sound.volume = settings.masterVolume
+      audio.setMasterVolume(settings.masterVolume)
+      this.hudText?.setStyle({
+        color: settings.highContrast ? '#ffffff' : '#f8fafc',
+        fontSize: settings.largeText ? '9px' : '8px',
+        backgroundColor: settings.highContrast ? '#000000' : '#0f172a',
+      })
+      announceGameStatus(
+        `${isFantasy ? 'Asterra' : 'Old Town'} map. Settings applied.`,
+      )
+    }
+    this.events.on('resume', refreshSettings)
+    this.events.once('shutdown', () =>
+      this.events.off('resume', refreshSettings),
+    )
 
     if (!isFantasy)
       this.add
@@ -242,7 +281,7 @@ export class MapScene extends Phaser.Scene {
       .text(4, 130, '', {
         color: '#ffffff',
         fontFamily: 'monospace',
-        fontSize: '8px',
+        fontSize: settings.largeText ? '9px' : '8px',
         backgroundColor: '#0f172a',
         wordWrap: { width: 310 },
       })
@@ -253,17 +292,19 @@ export class MapScene extends Phaser.Scene {
     const describe = (state: typeof worldState, notice = ''): void => {
       const member = state.companions[companion.id]!
       const traits = Object.values(member.traits).join('/')
-      message.setText(
-        [
-          notice,
-          isFantasy
-            ? 'E: inspect door  B: return to Old Town'
-            : 'At OLD TOWN: E repair  R recruit  P portal',
-          'H support/amends  K break promise  L safety failure',
-          `${companion.name}: ${member.status} ${traits} L${member.loyalty} T${member.trust} S${member.safety}`,
-        ]
-          .filter(Boolean)
-          .join('\n'),
+      const description = [
+        notice,
+        isFantasy
+          ? 'E: inspect door  B: return to Old Town'
+          : 'At OLD TOWN: E repair  R recruit  P portal',
+        'H support/amends  K break promise  L safety failure',
+        `${companion.name}: ${member.status} ${traits} L${member.loyalty} T${member.trust} S${member.safety}`,
+      ]
+        .filter(Boolean)
+        .join('\n')
+      message.setText(description)
+      announceGameStatus(
+        `${isFantasy ? 'Asterra' : 'Old Town'} map. ${notice || 'Explore and interact using the on-screen controls.'}`,
       )
     }
     describe(glitchEvaluation.state)
@@ -316,16 +357,22 @@ export class MapScene extends Phaser.Scene {
         } else if (key === 'p' && !isFantasy) {
           state = useButterflyPortal(state, portal)
           saveWorldState(localStorage, state)
+          audio.playEffect('portal', settings.masterVolume)
+          announceAudioCue(settings.visualSoundCues, 'Portal travel')
           this.scene.restart()
           return
         } else if (key === 'b' && isFantasy) {
           state = returnThroughStablePortal(state)
           saveWorldState(localStorage, state)
+          audio.playEffect('portal', settings.masterVolume)
+          announceAudioCue(settings.visualSoundCues, 'Portal travel')
           this.scene.restart()
           return
         } else return
         saveWorldState(localStorage, state)
+        audio.playEffect('ui-confirm', settings.masterVolume)
         describe(state, notice)
+        announceAudioCue(settings.visualSoundCues, notice || 'World action')
       } catch (error) {
         describe(
           state,
@@ -347,12 +394,12 @@ export class MapScene extends Phaser.Scene {
       right: 'D',
     }) as Record<'up' | 'down' | 'left' | 'right', Phaser.Input.Keyboard.Key>
 
-    this.add
+    this.hudText = this.add
       .text(316, 4, formatHudText(glitchEvaluation.state), {
         color: '#f8fafc',
         fontFamily: 'monospace',
-        fontSize: '8px',
-        backgroundColor: '#0f172a',
+        fontSize: settings.largeText ? '9px' : '8px',
+        backgroundColor: settings.highContrast ? '#000000' : '#0f172a',
         lineSpacing: 2,
       })
       .setOrigin(1, 0)
@@ -360,13 +407,15 @@ export class MapScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(1000)
 
-    glitchEvaluation.triggered.forEach((event, index) => {
-      showGlitchEffect(this, event, index * 2500)
-    })
+    if (!settings.reducedMotion) {
+      glitchEvaluation.triggered.forEach((event, index) => {
+        showGlitchEffect(this, event, index * 2500)
+      })
+    }
   }
 
   update(): void {
-    if (!this.player) return
+    if (!this.player?.body) return
 
     const body = this.player.body as Phaser.Physics.Arcade.Body
     const pad = this.input.gamepad?.getPad(0)
