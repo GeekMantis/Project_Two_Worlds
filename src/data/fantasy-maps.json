@@ -1,0 +1,112 @@
+[
+  {
+    "id": "hearthmead-village",
+    "name": "Hearthmead",
+    "region": "Crown City outskirts",
+    "tileSize": 16,
+    "width": 12,
+    "height": 8,
+    "terrain": [
+      "############",
+      "#..H....S..#",
+      "#..HH..SS..#",
+      "#..........#",
+      "#..V....W..#",
+      "#..........#",
+      "#....E.....#",
+      "############"
+    ],
+    "playerStart": { "x": 2, "y": 3 },
+    "locations": [
+      {
+        "id": "hearth-inn",
+        "name": "Hearth Inn",
+        "type": "safe-hub",
+        "x": 3,
+        "y": 1
+      },
+      {
+        "id": "village-shrine",
+        "name": "Village Shrine",
+        "type": "interactable",
+        "x": 3,
+        "y": 4
+      },
+      {
+        "id": "village-gate",
+        "name": "Ash Coast Trail",
+        "type": "exit",
+        "x": 5,
+        "y": 6
+      },
+      {
+        "id": "village-supply-cache",
+        "name": "Supply Cache",
+        "type": "treasure",
+        "x": 8,
+        "y": 2
+      }
+    ],
+    "encounters": [
+      {
+        "id": "hearthmead-roadside-ambush",
+        "name": "Roadside Ambush",
+        "enemies": [{ "enemyId": "ash-coast-raider", "count": 2 }]
+      }
+    ]
+  },
+  {
+    "id": "ashen-archive-dungeon",
+    "name": "Ashen Archive",
+    "region": "Ash Coast",
+    "tileSize": 16,
+    "width": 10,
+    "height": 8,
+    "terrain": [
+      "##########",
+      "#........#",
+      "#.##..##.#",
+      "#........#",
+      "#..##....#",
+      "#........#",
+      "#...B....#",
+      "##########"
+    ],
+    "playerStart": { "x": 1, "y": 1 },
+    "locations": [
+      {
+        "id": "archive-entry",
+        "name": "Archive Entrance",
+        "type": "entrance",
+        "x": 1,
+        "y": 1
+      },
+      {
+        "id": "archive-seal",
+        "name": "Broken Time Sigil",
+        "type": "puzzle",
+        "x": 7,
+        "y": 3
+      },
+      {
+        "id": "warden-vault",
+        "name": "Warden Vault",
+        "type": "boss-arena",
+        "x": 5,
+        "y": 6
+      }
+    ],
+    "encounters": [
+      {
+        "id": "archive-sentinel-patrol",
+        "name": "Sentinel Patrol",
+        "enemies": [{ "enemyId": "echo-sentinel", "count": 2 }]
+      },
+      {
+        "id": "archive-warden-boss",
+        "name": "ECHO Warden",
+        "enemies": [{ "enemyId": "echo-warden", "count": 1 }]
+      }
+    ]
+  }
+]

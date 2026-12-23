@@ -5,6 +5,7 @@ import type {
   RelationshipState,
   WorkShiftResponse,
 } from '../types/content.ts'
+import type { EquipmentInventory } from './equipment.ts'
 import {
   createDefaultPersonalityState,
   type PersonalityState,
@@ -38,6 +39,7 @@ export interface WorldState {
     recentPersonalityDecision: PersonalityTrait | null
   }
   inventory: Record<string, number>
+  equipment?: EquipmentInventory
   relationships: Record<string, RelationshipState>
   shopStock: Record<string, Record<string, number>>
   economy: EconomyState

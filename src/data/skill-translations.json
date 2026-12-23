@@ -2,16 +2,67 @@
   {
     "realWorldSkill": "coding",
     "fantasyAbility": "Rune-writing",
-    "sharedPrinciple": "Understanding systems and sequences"
+    "sharedPrinciple": "Understanding systems and sequences",
+    "unlocks": [
+      {
+        "id": "sequence-bolt",
+        "name": "Sequence Bolt",
+        "minimumSkillLevel": 1,
+        "kind": "damage",
+        "target": "enemy",
+        "power": 4,
+        "manaCost": 2
+      },
+      {
+        "id": "rune-burst",
+        "name": "Rune Burst",
+        "minimumSkillLevel": 3,
+        "kind": "damage",
+        "target": "enemy",
+        "power": 8,
+        "manaCost": 4
+      }
+    ]
   },
   {
     "realWorldSkill": "cooking",
     "fantasyAbility": "Alchemy",
-    "sharedPrinciple": "Combining ingredients and timing"
+    "sharedPrinciple": "Combining ingredients and timing",
+    "unlocks": [
+      {
+        "id": "field-tonic",
+        "name": "Field Tonic",
+        "minimumSkillLevel": 1,
+        "kind": "heal",
+        "target": "ally",
+        "power": 8,
+        "manaCost": 2
+      },
+      {
+        "id": "hearth-feast",
+        "name": "Hearth Feast",
+        "minimumSkillLevel": 3,
+        "kind": "heal",
+        "target": "ally",
+        "power": 14,
+        "manaCost": 4
+      }
+    ]
   },
   {
     "realWorldSkill": "repair",
     "fantasyAbility": "Rune-forging",
-    "sharedPrinciple": "Diagnosing parts and maintaining magic"
+    "sharedPrinciple": "Diagnosing parts and maintaining magic",
+    "unlocks": [
+      {
+        "id": "warding-rune",
+        "name": "Warding Rune",
+        "minimumSkillLevel": 1,
+        "kind": "heal",
+        "target": "self",
+        "power": 5,
+        "manaCost": 1
+      }
+    ]
   }
 ]

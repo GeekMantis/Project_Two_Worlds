@@ -6,6 +6,7 @@ import type {
   WorkShiftResponseValue,
 } from '../types/content.ts'
 import { RELATIONSHIP_DIMENSIONS } from '../types/content.ts'
+import { isEquipmentInventory } from './equipment.ts'
 import {
   createDefaultPersonalityState,
   isPersonalityState,
@@ -194,6 +195,7 @@ export function deserializeWorldState(serialized: string): WorldState {
     !('skills' in value.player) ||
     !isRecord(value.player.skills) ||
     !isInventory(value.inventory) ||
+    ('equipment' in value && !isEquipmentInventory(value.equipment)) ||
     ('shopStock' in value && !isShopStock(value.shopStock)) ||
     !isRelationships(value.relationships) ||
     !('clues' in value) ||

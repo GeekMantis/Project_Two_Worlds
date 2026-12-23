@@ -254,6 +254,14 @@ The player's Real-World background affects starting fantasy jobs, but it does no
 
 Jobs gain role ability points through combat and training. Equipment should alter only a bounded set of attributes and abilities.
 
+### F6 content and combat prototype
+
+The first authored Asterra maps are the 16-pixel Hearthmead village and the Ashen Archive dungeon. Their walkable terrain, player start, named locations, and encounter rosters are JSON content, kept separate from scene code. Hearthmead introduces Ash Coast Raiders; the Archive contains ECHO Sentinels and the ECHO Warden boss.
+
+The combat rules are deterministic and turn-based: living combatants act in descending speed order, attacks deal at least one point of damage after defense, and Guard halves the next incoming hit. Skills spend mana and either damage an opposing target or heal an ally. Enemy turns select an affordable healing or damage ability when appropriate and otherwise attack the party member with the least health.
+
+Real-World coding, cooking, and repair skills translate to Rune-writing, Alchemy, and Rune-forging. Authored abilities unlock at skill levels 1 and 3 where defined. The initial equipment inventory has weapon, armor, and accessory slots, persists with WorldState, and changes only maximum health, maximum mana, attack, defense, or speed.
+
 ## 8. Companion system
 
 ### Written companions
